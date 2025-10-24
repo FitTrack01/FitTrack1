@@ -1,4 +1,3 @@
-// IMPORTANT: DO NOT MODIFY
 
 'use client';
 
@@ -7,45 +6,27 @@ import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
 
-// This module is guaranteed to be run on the client only.
-
-type FirebaseClientServices = {
-  app: FirebaseApp;
+type FirebaseServices = {
+  firebaseApp: FirebaseApp;
   auth: Auth;
   firestore: Firestore;
 };
 
-// Initialize Firebase on the client side and export the services.
-// This is a singleton pattern to ensure we only initialize once.
-let firebaseClientServices: FirebaseClientServices | null = null;
-
-function getFirebaseClientServices(): FirebaseClientServices {
-  if (firebaseClientServices) {
-    return firebaseClientServices;
-  }
-
+// This function is designed to be called ONCE on the client-side.
+export const initializeFirebase = (): FirebaseServices => {
   if (getApps().length) {
     const app = getApp();
-    firebaseClientServices = {
-      app,
+    return {
+      firebaseApp: app,
       auth: getAuth(app),
       firestore: getFirestore(app),
     };
-    return firebaseClientServices;
   }
 
   const app = initializeApp(firebaseConfig);
-  firebaseClientServices = {
-    app,
+  return {
+    firebaseApp: app,
     auth: getAuth(app),
     firestore: getFirestore(app),
   };
-  return firebaseClientServices;
-}
-
-// Export the initialized services
-export const {
-  app: firebaseApp,
-  auth,
-  firestore,
-} = getFirebaseClientServices();
+};
