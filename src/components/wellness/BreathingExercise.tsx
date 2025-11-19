@@ -1,16 +1,40 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, RefreshCw } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+type BreathingExerciseType = 'box' | '4-7-8';
+
+const exercises = {
+  box: {
+    name: 'Box Breathing',
+    description: 'A simple technique for relaxation.',
+    pattern: [4, 4, 4, 4],
+    phases: ["Breathe In", "Hold", "Breathe Out", "Hold"],
+  },
+  '4-7-8': {
+    name: 'Long Exhale',
+    description: 'A calming breath for sleep.',
+    pattern: [4, 7, 8],
+    phases: ["Breathe In", "Hold", "Breathe Out"],
+  },
+};
 
 export function BreathingExercise() {
+  const [selectedExercise, setSelectedExercise] = useState<BreathingExerciseType>('box');
   const [isAnimating, setIsAnimating] = useState(false);
-  const [phase, setPhase] = useState(0); // 0: Inhale, 1: Hold, 2: Exhale, 3: Hold
-  const [timer, setTimer] = useState(4);
+  const [phase, setPhase] = useState(0);
+  const [timer, setTimer] = useState(exercises.box.pattern[0]);
 
-  const phases = ["Breathe In", "Hold", "Breathe Out", "Hold"];
+  const currentExercise = useMemo(() => exercises[selectedExercise], [selectedExercise]);
+
+  useEffect(() => {
+    // Reset when the exercise type changes
+    resetAnimation();
+  }, [selectedExercise]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout | undefined;
@@ -20,31 +44,24 @@ export function BreathingExercise() {
           if (prev > 1) {
             return prev - 1;
           } else {
-            setPhase(p => (p + 1) % 4);
-            return 4;
+            const nextPhase = (phase + 1) % currentExercise.pattern.length;
+            setPhase(nextPhase);
+            return currentExercise.pattern[nextPhase];
           }
         });
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isAnimating]);
+  }, [isAnimating, phase, currentExercise]);
 
   const toggleAnimation = () => {
-    if (isAnimating) {
-      setIsAnimating(false);
-    } else {
-      setIsAnimating(true);
-      // If starting from a paused or reset state, ensure timer and phase are correct
-      if (timer === 4 && phase !== 0) {
-        setPhase(0);
-      }
-    }
+    setIsAnimating(prev => !prev);
   };
 
   const resetAnimation = () => {
     setIsAnimating(false);
     setPhase(0);
-    setTimer(4);
+    setTimer(currentExercise.pattern[0]);
   };
   
   const getDotStyle = (dotIndex: number) => {
@@ -54,53 +71,62 @@ export function BreathingExercise() {
     }
     return `${baseStyle} bg-purple-500/50`;
   };
+  
+  const isExpanding = isAnimating && (currentExercise.phases[phase] === 'Breathe In' || currentExercise.phases[phase] === 'Hold');
 
   return (
-    <Card className="bg-accent/10 border-accent/20">
+    <Card className="bg-accent/10 border-accent/20 overflow-hidden">
       <CardHeader>
-        <CardTitle>Breathing Exercise</CardTitle>
-        <CardDescription>A simple exercise to calm your mind.</CardDescription>
+        <CardTitle>Breathing Exercises</CardTitle>
+        <CardDescription>Calm your mind with a guided breathing session.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center space-y-6 text-center">
-        <div 
-          className="relative w-48 h-48 rounded-full bg-background flex items-center justify-center transition-all duration-1000 ease-in-out"
-          style={{ transform: `scale(${isAnimating ? 1 : 0.95})` }}
-        >
-          <div 
-            className="absolute w-full h-full rounded-full bg-purple-400/20 transition-all duration-1000 ease-in-out"
-            style={{ 
-                transform: `scale(${isAnimating && (phase === 0 || phase === 1) ? 1 : 0.5})`,
-                opacity: `${isAnimating && (phase === 0 || phase === 1) ? 1 : 0}`
-            }}
-          ></div>
+        <Tabs value={selectedExercise} onValueChange={(value) => setSelectedExercise(value as BreathingExerciseType)} className="w-full">
+            <TabsList className="grid w-full grid-cols-2 bg-purple-200/50 dark:bg-purple-900/50 p-1 h-auto rounded-full">
+                <TabsTrigger value="box" className="text-sm py-1.5 rounded-full data-[state=active]:bg-purple-200 dark:data-[state=active]:bg-purple-800 data-[state=active]:text-purple-800 dark:data-[state=active]:text-purple-100 data-[state=active]:shadow-md">Box Breathing</TabsTrigger>
+                <TabsTrigger value="4-7-8" className="text-sm py-1.5 rounded-full data-[state=active]:bg-purple-200 dark:data-[state=active]:bg-purple-800 data-[state=active]:text-purple-800 dark:data-[state=active]:text-purple-100 data-[state=active]:shadow-md">Long Exhale</TabsTrigger>
+            </TabsList>
+            <div className="pt-8 pb-4">
+                <div 
+                  className="relative w-48 h-48 rounded-full bg-background flex items-center justify-center transition-all duration-1000 ease-in-out mx-auto"
+                  style={{ transform: `scale(${isAnimating ? 1 : 0.95})` }}
+                >
+                  <div 
+                    className="absolute w-full h-full rounded-full bg-purple-400/20 transition-all duration-1000 ease-in-out"
+                    style={{ 
+                        transform: `scale(${isExpanding ? 1 : 0.5})`,
+                        opacity: `${isExpanding ? 1 : 0}`
+                    }}
+                  ></div>
 
-          <div className="z-10 text-center">
-            <p className="text-2xl font-semibold text-purple-800 dark:text-purple-300">{phases[phase]}</p>
-            <p className="text-5xl font-bold">{timer}</p>
-          </div>
-        </div>
+                  <div className="z-10 text-center">
+                    <p className="text-2xl font-semibold text-purple-800 dark:text-purple-300">{currentExercise.phases[phase]}</p>
+                    <p className="text-5xl font-bold">{timer}</p>
+                  </div>
+                </div>
 
-        <div className="flex items-center space-x-3 pt-2">
-            <div className={getDotStyle(0)}></div>
-            <div className={getDotStyle(1)}></div>
-            <div className={getDotStyle(2)}></div>
-            <div className={getDotStyle(3)}></div>
-        </div>
+                <div className="flex items-center justify-center space-x-3 pt-6">
+                    {currentExercise.pattern.map((_, index) => (
+                        <div key={index} className={getDotStyle(index)}></div>
+                    ))}
+                </div>
 
-        <div className="flex items-center space-x-4 pt-4">
-          <Button onClick={toggleAnimation} size="lg" className="bg-purple-600 hover:bg-purple-700 text-white rounded-full w-24">
-            {isAnimating ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
-            {isAnimating ? 'Pause' : 'Start'}
-          </Button>
-          <Button onClick={resetAnimation} variant="outline" size="lg" className="rounded-full w-24">
-            <RefreshCw className="mr-2 h-5 w-5" />
-            Reset
-          </Button>
-        </div>
-        <div className='text-center pt-2'>
-            <p className='text-sm font-semibold'>Box Breathing (4-4-4-4)</p>
-            <p className='text-xs text-muted-foreground'>A simple technique for relaxation.</p>
-        </div>
+                <div className="flex items-center space-x-4 pt-8">
+                  <Button onClick={toggleAnimation} size="lg" className="bg-purple-600 hover:bg-purple-700 text-white rounded-full w-24">
+                    {isAnimating ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
+                    {isAnimating ? 'Pause' : 'Start'}
+                  </Button>
+                  <Button onClick={resetAnimation} variant="outline" size="lg" className="rounded-full w-24 border-purple-300 dark:border-purple-700">
+                    <RefreshCw className="mr-2 h-5 w-5" />
+                    Reset
+                  </Button>
+                </div>
+                <div className='text-center pt-6'>
+                    <p className='text-sm font-semibold'>{currentExercise.name} ({currentExercise.pattern.join('-')})</p>
+                    <p className='text-xs text-muted-foreground'>{currentExercise.description}</p>
+                </div>
+            </div>
+        </Tabs>
       </CardContent>
     </Card>
   );
