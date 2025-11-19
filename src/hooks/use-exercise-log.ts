@@ -64,9 +64,21 @@ export function useExerciseLog() {
     });
   }, []);
 
+  const markCompleted = useCallback((exerciseId: string) => {
+    setLog(prevLog => {
+      // Only mark as complete if it's not already logged for today
+      if (prevLog[exerciseId]) {
+        return prevLog;
+      }
+      const newLog = { ...prevLog, [exerciseId]: new Date().toISOString() };
+      updateLog(newLog);
+      return newLog;
+    });
+  }, []);
+
   const isCompleted = useCallback((exerciseId: string) => {
     return !!log[exerciseId];
   }, [log]);
 
-  return { isLoaded, isCompleted, toggleComplete, log };
+  return { isLoaded, isCompleted, toggleComplete, markCompleted, log };
 }
