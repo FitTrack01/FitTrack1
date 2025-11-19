@@ -32,7 +32,7 @@ export function CompletionCheckbox({ exerciseId, exerciseName }: { exerciseId: s
             <Circle className="h-6 w-6 text-muted-foreground" />
         )}
       <Label htmlFor={`complete-${exerciseId}`} className="text-lg font-medium cursor-pointer">
-        Mark as Completed
+        {completed ? 'Completed' : 'Mark as Completed'}
       </Label>
        <Checkbox
         id={`complete-${exerciseId}`}
