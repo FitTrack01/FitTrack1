@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Exercise": {
@@ -105,6 +106,38 @@
         "weight",
         "date"
       ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User Profile",
+      "type": "object",
+      "description": "Represents a user's profile information.",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID from Firebase Authentication."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the user's profile picture."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the user profile was created."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
     }
   },
   "auth": {
@@ -169,6 +202,20 @@
             }
           ]
         }
+      },
+      {
+          "path": "/users/{userId}",
+          "definition": {
+              "entityName": "UserProfile",
+              "schema": {
+                  "$ref": "#/backend/entities/UserProfile"
+              },
+              "description": "Stores public profile information for a user.",
+              "params": [{
+                  "name": "userId",
+                  "description": "The unique identifier for the user."
+              }]
+          }
       }
     ],
     "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. It leverages path-based ownership for user-specific data and segregates data types into distinct collections to simplify security rules.\n\n1.  **Authorization Independence:** The `userExerciseCompletions` and `workoutSets` subcollections denormalize the user-exercise relationship by being nested under `/users/{userId}`. This eliminates the need for `get()` calls in security rules to verify ownership, as the path itself establishes the relationship. This ensures that creation and modification of records are atomic and independent of other data.\n\n2.  **Clarity of Intent:** The structure clearly separates user-specific data from global exercise data. The paths `/users/{userId}/...` explicitly represent the relationship between users and their records.\n\n3.  **QAPs Support:**\n    *   Secure `list` operations for user data are enabled by the path-based ownership structure. Rules can easily restrict access to a user's own records based on the `userId` in the path, preventing unauthorized listing of other users' data.\n    *   Global exercises can be securely listed, as they reside in a separate collection (`/exercises`) with potentially different security rules.\n\n4.  **Invariants:** The structure supports maintaining the integrity of ownership and timestamps. Ownership is enforced by the path structure, and timestamps can be validated in security rules."

@@ -1,19 +1,21 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import { Poppins } from 'next/font/google'
+import { Poppins } from 'next/font/google';
 import { cn } from '@/lib/utils';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 const poppins = Poppins({
   subsets: ['latin'],
   weight: ['400', '600', '700', '800'],
-  variable: '--font-poppins'
+  variable: '--font-poppins',
 });
-
 
 export const metadata: Metadata = {
   title: 'FitTrack',
-  description: 'Your daily fitness companion to track exercises and stay motivated.',
+  description:
+    'Your daily fitness companion to track exercises and stay motivated.',
 };
 
 export default function RootLayout({
@@ -23,8 +25,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full">
-      <body className={cn(poppins.variable, "font-body antialiased h-full")}>
-        {children}
+      <body className={cn(poppins.variable, 'font-body antialiased h-full')}>
+        <FirebaseClientProvider>
+          {children}
+          <FirebaseErrorListener />
+        </FirebaseClientProvider>
         <Toaster />
       </body>
     </html>

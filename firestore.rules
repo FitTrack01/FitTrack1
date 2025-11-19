@@ -1,3 +1,4 @@
+
 /**
  * @file Firestore Security Rules for FitFlow Application
  *
@@ -7,6 +8,7 @@
  *
  * @data_structure
  *   /exercises/{exerciseId} - Public collection of exercise definitions.
+ *   /users/{userId} - Private user profile data.
  *   /users/{userId}/exerciseCompletions/{completionId} - Private collection of user-specific exercise completion records.
  *   /users/{userId}/workoutSets/{setId} - Private collection of user-specific workout set records.
  *
@@ -24,37 +26,37 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows public read access to exercises, but restricts write access to authenticated users.
+     * @description Allows public read access to exercises, but restricts write access.
      * @path /exercises/{exerciseId}
-     * @allow (get, list)
-     * @deny (create, update, delete)
-     * @principle Allows public read, enforces owner-only writes.
      */
     match /exercises/{exerciseId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // No one can write to the global exercises list
     }
 
-    /**
-     * @description Enforces strict user-ownership for exercise completions. Only the authenticated user can manage their own records.
-     * @path /users/{userId}/exerciseCompletions/{completionId}
-     * @allow (get, list, create, update, delete) User A can manage their own completion record under /users/A/exerciseCompletions/.
-     * @deny (get, list, create, update, delete) User A cannot manage a completion record under /users/B/exerciseCompletions/.
-     * @principle Enforces document ownership for all operations.
-     */
-    match /users/{userId}/exerciseCompletions/{completionId} {
-      allow read, write: if isSignedIn() && isOwner(userId);
-    }
-    
-    /**
-     * @description Enforces strict user-ownership for workout sets. Only the authenticated user can manage their own records.
-     * @path /users/{userId}/workoutSets/{setId}
-     * @allow (get, list, create, update, delete) User A can manage their own workout set record under /users/A/workoutSets/.
-     * @deny (get, list, create, update, delete) User A cannot manage a workout set record under /users/B/workoutSets/.
-     * @principle Enforces document ownership for all operations.
-     */
-    match /users/{userId}/workoutSets/{setId} {
-      allow read, write: if isSignedIn() && isOwner(userId);
+    match /users/{userId} {
+      /**
+       * @description A user can read and create their own profile, but cannot update or delete it.
+       * @path /users/{userId}
+       */
+      allow get, create: if isSignedIn() && isOwner(userId);
+      allow list, update, delete: if false;
+
+      /**
+       * @description Enforces strict user-ownership for exercise completions. Only the authenticated user can manage their own records.
+       * @path /users/{userId}/exerciseCompletions/{completionId}
+       */
+      match /exerciseCompletions/{completionId} {
+        allow read, write: if isSignedIn() && isOwner(userId);
+      }
+      
+      /**
+       * @description Enforces strict user-ownership for workout sets. Only the authenticated user can manage their own records.
+       * @path /users/{userId}/workoutSets/{setId}
+       */
+      match /workoutSets/{setId} {
+        allow read, write: if isSignedIn() && isOwner(userId);
+      }
     }
 
     // Helper functions
