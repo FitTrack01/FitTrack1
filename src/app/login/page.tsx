@@ -131,10 +131,9 @@ function AuthPageContent() {
         if (error.code) {
             switch (error.code) {
                 case 'auth/user-not-found':
-                    errorMessage = 'No account found with this email. Please sign up first.';
-                    break;
                 case 'auth/wrong-password':
-                    errorMessage = 'Incorrect password. Please try again.';
+                case 'auth/invalid-credential':
+                    errorMessage = 'Invalid email or password. Please try again or sign up.';
                     break;
                 case 'auth/email-already-in-use':
                     errorMessage = 'This email is already registered. Please sign in.';
