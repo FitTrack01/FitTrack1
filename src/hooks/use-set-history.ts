@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { WorkoutSet } from '@/lib/types';
+import { useExerciseLog } from './use-exercise-log';
 
 // This hook will manage workout set history in local storage for now.
 // Later, it can be updated to use Firebase for persistent storage.
@@ -12,6 +13,7 @@ export function useSetHistory(exerciseId: string) {
   const [sets, setSets] = useState<WorkoutSet[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [bestSet, setBestSet] = useState<WorkoutSet | null>(null);
+  const { markCompleted } = useExerciseLog();
 
   useEffect(() => {
     try {
@@ -42,7 +44,7 @@ export function useSetHistory(exerciseId: string) {
     setSets(prevSets => {
       const workoutSet: WorkoutSet = {
         ...newSet,
-        id: new Date().toISOString(), // Simple unique ID
+        id: new Date().toISOString() + Math.random(), // Simple unique ID
         date: new Date().toISOString(),
       };
       
@@ -50,6 +52,8 @@ export function useSetHistory(exerciseId: string) {
       
       try {
         localStorage.setItem(getStorageKey(exerciseId), JSON.stringify(newSets));
+        // Automatically mark the exercise as completed for today
+        markCompleted(exerciseId);
       } catch (error) {
         console.error("Failed to save set history to localStorage", error);
       }
@@ -61,7 +65,7 @@ export function useSetHistory(exerciseId: string) {
 
       return newSets;
     });
-  }, [exerciseId, bestSet]);
+  }, [exerciseId, bestSet, markCompleted]);
 
   return { isLoaded, sets, addSet, bestSet };
 }

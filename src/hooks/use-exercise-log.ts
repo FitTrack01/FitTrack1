@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
+import { isToday, parseISO } from 'date-fns';
 
 const STORAGE_KEY = 'fittrack-exercise-log';
 
@@ -15,12 +16,40 @@ export function useExerciseLog() {
     try {
       const storedLog = localStorage.getItem(STORAGE_KEY);
       if (storedLog) {
-        setLog(JSON.parse(storedLog));
+        // Filter out old entries
+        const parsedLog: ExerciseLog = JSON.parse(storedLog);
+        const todayLog: ExerciseLog = {};
+        for (const exerciseId in parsedLog) {
+          if (isToday(parseISO(parsedLog[exerciseId]))) {
+            todayLog[exerciseId] = parsedLog[exerciseId];
+          }
+        }
+        setLog(todayLog);
       }
     } catch (error) {
       console.error("Failed to parse exercise log from localStorage", error);
     }
     setIsLoaded(true);
+  }, []);
+  
+  const updateLog = (newLog: ExerciseLog) => {
+     try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(newLog));
+      } catch (error) {
+        console.error("Failed to save exercise log to localStorage", error);
+      }
+      setLog(newLog);
+  }
+
+  const markCompleted = useCallback((exerciseId: string) => {
+    setLog(prevLog => {
+       if (prevLog[exerciseId]) {
+         return prevLog; // Already completed today
+       }
+       const newLog = { ...prevLog, [exerciseId]: new Date().toISOString() };
+       updateLog(newLog);
+       return newLog;
+    });
   }, []);
 
   const toggleComplete = useCallback((exerciseId: string) => {
@@ -31,17 +60,15 @@ export function useExerciseLog() {
       } else {
         newLog[exerciseId] = new Date().toISOString();
       }
-      
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(newLog));
-      } catch (error) {
-        console.error("Failed to save exercise log to localStorage", error);
-      }
+      updateLog(newLog);
       return newLog;
     });
   }, []);
 
-  const isCompleted = useCallback((exerciseId: string) => !!log[exerciseId], [log]);
+  const isCompleted = useCallback((exerciseId: string) => {
+    if (!log[exerciseId]) return false;
+    return isToday(parseISO(log[exerciseId]));
+  }, [log]);
 
-  return { isLoaded, isCompleted, toggleComplete, log };
+  return { isLoaded, isCompleted, toggleComplete, log, markCompleted };
 }
