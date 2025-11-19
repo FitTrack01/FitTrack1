@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Exercise } from '@/lib/types';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { placeholderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, PlayCircle, Repeat, Target, Dumbbell } from 'lucide-react';
@@ -11,7 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { CompletionCheckbox } from '@/components/CompletionCheckbox';
 
 export function ExerciseDetailClient({ exercise }: { exercise: Exercise }) {
-  const videoPlaceholder = PlaceHolderImages.find(img => img.id === 'video-placeholder');
+  const videoPlaceholder = placeholderImages.find(img => img.id === 'video-placeholder');
   
   const isInstagramReel = exercise.videoUrl && exercise.videoUrl.includes('instagram.com/reel/');
   const isDirectVideo = exercise.videoUrl && (exercise.videoUrl.endsWith('.mp4') || exercise.videoUrl.includes('imagekit.io'));
