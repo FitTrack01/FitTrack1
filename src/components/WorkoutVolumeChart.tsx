@@ -88,7 +88,7 @@ export function WorkoutVolumeChart() {
             </CardHeader>
             <CardContent>
                 <ChartContainer config={chartConfig} className="h-96 w-full">
-                    <ScatterChart margin={{ top: 20, left: -10, right: 20, bottom: 20 }}>
+                    <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 10 }}>
                         <CartesianGrid vertical={false} />
                          <XAxis
                             dataKey="reps"
@@ -107,7 +107,7 @@ export function WorkoutVolumeChart() {
                             name="Weight"
                             unit="kg"
                             domain={['dataMin - 5', 'dataMax + 5']}
-                            label={{ value: "Weight (kg)", angle: -90, position: 'insideLeft', offset: 10 }}
+                            label={{ value: "Weight (kg)", angle: -90, position: 'insideLeft', offset: 0 }}
                         />
                          <ZAxis dataKey="id" type="category" name="Exercise" />
                         <ChartTooltip
