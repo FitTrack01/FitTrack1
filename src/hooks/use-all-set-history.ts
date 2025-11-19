@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -7,27 +8,24 @@ import { exercises } from '@/lib/data';
 const getStorageKey = (exerciseId: string) => `fittrack-set-history-${exerciseId}`;
 
 export function useAllSetHistory() {
-  const [history, setHistory] = useState<WorkoutSet[]>([]);
+  const [allSets, setAllSets] = useState<WorkoutSet[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     try {
-      const allSets: WorkoutSet[] = [];
+      const setsFromStorage: WorkoutSet[] = [];
       exercises.forEach(exercise => {
         const storedSets = localStorage.getItem(getStorageKey(exercise.id));
         if (storedSets) {
-          const parsedSets: WorkoutSet[] = JSON.parse(storedSets);
-          allSets.push(...parsedSets);
+          setsFromStorage.push(...JSON.parse(storedSets));
         }
       });
-      // Sort all sets by date chronologically
-      allSets.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-      setHistory(allSets);
+      setAllSets(setsFromStorage);
     } catch (error) {
-      console.error("Failed to parse all set history from localStorage", error);
+      console.error("Failed to parse set history from localStorage", error);
     }
     setIsLoaded(true);
   }, []);
 
-  return { history, isLoaded };
+  return { isLoaded, allSets };
 }
