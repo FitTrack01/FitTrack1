@@ -36,36 +36,36 @@ export function BodyGroupVolumeChart() {
       return [];
     }
 
-    // Group sets by date and then by body part
-    const volumeByDateAndBodyPart: Record<string, Record<string, number>> = {};
+    // Group sets by date and then find max weight for each body part
+    const maxWeightByDateAndBodyPart: Record<string, Record<string, number>> = {};
 
     allSets.forEach((set) => {
       const exercise = exercises.find((ex) => ex.id === set.exerciseId);
       if (!exercise) return;
 
       const date = format(parseISO(set.date), "yyyy-MM-dd");
-      const volume = set.reps * set.weight;
+      const weight = set.weight;
 
-      if (!volumeByDateAndBodyPart[date]) {
-        volumeByDateAndBodyPart[date] = {};
+      if (!maxWeightByDateAndBodyPart[date]) {
+        maxWeightByDateAndBodyPart[date] = {};
       }
       
       const bodyPart = exercise.bodyPart;
-      if (!volumeByDateAndBodyPart[date][bodyPart]) {
-        volumeByDateAndBodyPart[date][bodyPart] = 0;
+      
+      // If we haven't seen this body part for this date, or the new weight is heavier, update it
+      if (!maxWeightByDateAndBodyPart[date][bodyPart] || weight > maxWeightByDateAndBodyPart[date][bodyPart]) {
+        maxWeightByDateAndBodyPart[date][bodyPart] = weight;
       }
-      volumeByDateAndBodyPart[date][bodyPart] += volume;
     });
 
-    const chartData = Object.entries(volumeByDateAndBodyPart).map(
-      ([date, bodyPartVolumes]) => {
+    const chartData = Object.entries(maxWeightByDateAndBodyPart).map(
+      ([date, bodyPartWeights]) => {
         return {
           date,
-          ...bodyPartVolumes,
+          ...bodyPartWeights,
         };
       }
     ).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
 
     return chartData;
   }, [allSets]);
@@ -75,7 +75,7 @@ export function BodyGroupVolumeChart() {
       <Card>
         <CardHeader>
           <CardTitle>Performance Over Time</CardTitle>
-          <CardDescription>Your workout volume per body part will appear here once you log your sets.</CardDescription>
+          <CardDescription>Your workout progress per body part will appear here once you log your sets.</CardDescription>
         </CardHeader>
         <CardContent className="h-96 flex items-center justify-center">
           <p className="text-muted-foreground">No workout data yet. Go lift something!</p>
@@ -88,7 +88,7 @@ export function BodyGroupVolumeChart() {
     <Card className="bg-card/50 dark:bg-card/20 border-border/50">
        <CardHeader>
           <CardTitle>Performance Over Time</CardTitle>
-          <CardDescription>Showing total workout volume (Reps × Weight) per body part.</CardDescription>
+          <CardDescription>Showing heaviest weight lifted per body part.</CardDescription>
         </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={400}>
@@ -120,7 +120,7 @@ export function BodyGroupVolumeChart() {
             <YAxis 
                 stroke="hsl(var(--muted-foreground))"
                 tick={{ fill: 'hsl(var(--muted-foreground))' }}
-                label={{ value: 'Workout Volume (kg)', angle: -90, position: 'insideLeft', fill: 'hsl(var(--foreground))', dy: 40 }}
+                label={{ value: 'Heaviest Weight (kg)', angle: -90, position: 'insideLeft', fill: 'hsl(var(--foreground))', dy: 60 }}
             />
             <Tooltip
               contentStyle={{
@@ -150,4 +150,3 @@ export function BodyGroupVolumeChart() {
     </Card>
   );
 }
-
