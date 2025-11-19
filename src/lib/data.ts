@@ -1,30 +1,7 @@
 import type { Exercise, BodyPart } from '@/lib/types';
-import { getExercises, getExercise as getExerciseFromDb } from '@/lib/db';
+import { placeholderImages } from '@/lib/placeholder-images';
 
-let exercises: Exercise[] = [];
-
-// Function to fetch and cache exercises
-export async function fetchExercises() {
-  if (exercises.length === 0) {
-    exercises = await getExercises();
-  }
-  return exercises;
-}
-
-export async function getExercisesByBodyPart(bodyPart: BodyPart): Promise<Exercise[]> {
-  const allExercises = await fetchExercises();
-  return allExercises.filter((exercise) => exercise.bodyPart === bodyPart);
-}
-
-export async function getExerciseById(id: string): Promise<Exercise | undefined> {
-  const allExercises = await fetchExercises();
-  return allExercises.find((exercise) => exercise.id === id);
-}
-
-// This function is for generating static params, so it needs to be synchronous
-// and rely on a pre-populated cache or a static list.
-// For now, we'll keep a static list here to avoid breaking the build process.
-export const staticExercises: Exercise[] = [
+export const exercises: Exercise[] = [
     {
     id: 'push-up',
     name: 'Push Up',
@@ -425,4 +402,17 @@ export const staticExercises: Exercise[] = [
   },
 ];
 
-    
+
+export function getExercisesByBodyPart(bodyPart: BodyPart): Exercise[] {
+  return exercises.filter((exercise) => exercise.bodyPart === bodyPart);
+}
+
+export function getExerciseById(id: string): Exercise | undefined {
+  return exercises.find((exercise) => exercise.id === id);
+}
+
+// Add a synchronous version of get exercises for components that need it
+export const getExercises = () => exercises;
+
+// This function is for generating static params, so it needs to be synchronous.
+export const staticExercises = exercises;

@@ -5,7 +5,6 @@ import { bodyParts, type BodyPart } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
-import { staticExercises } from '@/lib/data';
 
 type Props = {
   params: { bodyPart: string };
@@ -17,14 +16,14 @@ export function generateStaticParams() {
   }));
 }
 
-export default async function ExerciseListPage({ params }: Props) {
+export default function ExerciseListPage({ params }: Props) {
   const bodyPart = params.bodyPart.charAt(0).toUpperCase() + params.bodyPart.slice(1);
 
   if (!bodyParts.includes(bodyPart as any)) {
     notFound();
   }
 
-  const exercisesForPart = await getExercisesByBodyPart(bodyPart as BodyPart);
+  const exercisesForPart = getExercisesByBodyPart(bodyPart as BodyPart);
   
   return (
     <div className="flex flex-col min-h-dvh bg-background">

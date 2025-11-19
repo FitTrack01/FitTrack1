@@ -11,7 +11,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { staticExercises as exercises } from '@/lib/data';
+import { exercises } from '@/lib/data';
 import type { BodyPart } from '@/lib/types';
 import { GenerateResponse } from 'genkit';
 
