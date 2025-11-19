@@ -9,6 +9,8 @@ import {
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import { getFirebaseApp } from '@/firebase';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export async function signUpWithEmailPassword(email: string, password: string, displayName: string) {
   const auth = getAuth(getFirebaseApp());
@@ -30,7 +32,8 @@ export async function signInWithEmailPassword(email: string, password: string) {
   try {
     const result = await signInWithEmailAndPassword(auth, email, password);
     return result.user;
-  } catch (error) {
+  } catch (error)
+  {
     console.error('Error signing in', error);
     throw error;
   }
