@@ -15,21 +15,26 @@ export function useExerciseLog() {
   useEffect(() => {
     try {
       const storedLog = localStorage.getItem(STORAGE_KEY);
+      let logForToday: ExerciseLog = {};
+      
       if (storedLog) {
-        // Filter out old entries
         const parsedLog: ExerciseLog = JSON.parse(storedLog);
-        const todayLog: ExerciseLog = {};
+        // Filter out old entries, keeping only today's
         for (const exerciseId in parsedLog) {
           if (isToday(parseISO(parsedLog[exerciseId]))) {
-            todayLog[exerciseId] = parsedLog[exerciseId];
+            logForToday[exerciseId] = parsedLog[exerciseId];
           }
         }
-        setLog(todayLog);
-        // **FIX**: Save the cleaned log back to storage to remove old entries
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(todayLog));
+        // Save the cleaned log back to storage to ensure old entries are purged.
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(logForToday));
       }
+      
+      // Set the state with only today's log
+      setLog(logForToday);
     } catch (error) {
       console.error("Failed to parse exercise log from localStorage", error);
+      // If parsing fails, start with an empty log
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({}));
     }
     setIsLoaded(true);
   }, []);
@@ -69,6 +74,8 @@ export function useExerciseLog() {
 
   const isCompleted = useCallback((exerciseId: string) => {
     if (!log[exerciseId]) return false;
+    // This check is technically redundant due to the useEffect cleanup,
+    // but it's good for safety.
     return isToday(parseISO(log[exerciseId]));
   }, [log]);
 
