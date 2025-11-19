@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { CompletedExercises } from '@/components/CompletedExercises';
 import { TrackingHistory } from '@/components/TrackingHistory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TrainingVolumeChart } from '@/components/TrainingVolumeChart';
 
 export default function ProgressPage() {
   return (
@@ -20,14 +21,20 @@ export default function ProgressPage() {
       </header>
       <main className="flex-1 px-4 py-8">
         <Tabs defaultValue="today" className="w-full max-w-4xl mx-auto">
-          <TabsList className="grid w-full grid-cols-2 mb-6 bg-secondary p-2 h-auto rounded-full">
-            <TabsTrigger value="today" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">Today's Completion</TabsTrigger>
-            <TabsTrigger value="history" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">Full History</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 mb-6 bg-secondary p-2 h-auto rounded-full">
+            <TabsTrigger value="today" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">Today</TabsTrigger>
+            <TabsTrigger value="volume" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">Volume</TabsTrigger>
+            <TabsTrigger value="history" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">History</TabsTrigger>
           </TabsList>
           
           <TabsContent value="today">
             <section id="completed-exercises" className="pb-6">
                 <CompletedExercises />
+            </section>
+          </TabsContent>
+          <TabsContent value="volume">
+            <section id="training-volume" className="pb-12">
+                <TrainingVolumeChart />
             </section>
           </TabsContent>
           <TabsContent value="history">
