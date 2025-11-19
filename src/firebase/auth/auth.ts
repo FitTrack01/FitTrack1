@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -13,7 +14,10 @@ export async function signUpWithEmailPassword(email: string, password: string, d
   const auth = getAuth(getFirebaseApp());
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(userCredential.user, { displayName });
+    // Ensure displayName is a non-empty string before updating the profile
+    if (displayName && displayName.trim()) {
+      await updateProfile(userCredential.user, { displayName });
+    }
     return userCredential.user;
   } catch (error) {
     console.error('Error signing up', error);
