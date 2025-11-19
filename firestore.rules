@@ -3,7 +3,7 @@
  * @file Firestore Security Rules for FitFlow Application
  *
  * @core_philosophy This ruleset enforces a strict user-ownership model for user-specific data (exercise completions, workout sets)
- *                  and allows public read access to a global list of exercises.  All write operations require
+ *                  and allows public read access to a global list of exercises. All write operations require
  *                  authentication and proper authorization. Data validation is minimal to support rapid prototyping.
  *
  * @data_structure
@@ -36,10 +36,10 @@ service cloud.firestore {
 
     match /users/{userId} {
       /**
-       * @description A user can read their own profile, create it, but cannot update or delete it.
+       * @description A user can create their own profile. Any signed-in user can read a profile, but cannot update or delete it.
        * @path /users/{userId}
        */
-      allow read: if isSignedIn() && isOwner(userId);
+      allow read: if isSignedIn();
       allow create: if isSignedIn() && isOwner(userId);
       allow list, update, delete: if false;
 
