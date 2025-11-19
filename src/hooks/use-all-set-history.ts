@@ -20,7 +20,10 @@ export function useAllSetHistory() {
         const storedSets = localStorage.getItem(getStorageKey(exercise.id));
         if (storedSets) {
           try {
-            setsFromStorage.push(...JSON.parse(storedSets));
+            const parsed = JSON.parse(storedSets);
+            if (Array.isArray(parsed)) {
+                setsFromStorage.push(...parsed);
+            }
           } catch (e) {
             console.error(`Failed to parse sets for ${exercise.id}:`, e);
           }
