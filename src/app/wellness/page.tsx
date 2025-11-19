@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HydrationTracker } from '@/components/wellness/HydrationTracker';
 import { DailyHabitCard } from '@/components/wellness/DailyHabitCard';
+import { BreathingExercise } from '@/components/wellness/BreathingExercise';
 import { WellnessIcons } from '@/components/icons';
 
 export default function WellnessPage() {
@@ -35,6 +36,7 @@ export default function WellnessPage() {
             description="Focus on your breath and wind down."
             icon={WellnessIcons.Mindfulness}
           />
+          <BreathingExercise />
         </div>
       </main>
     </div>
