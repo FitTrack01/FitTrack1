@@ -6,7 +6,7 @@ import {
   signInWithPopup,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
-import {getFirebaseApp} from '@/firebase';
+import { getFirebaseApp } from '@/firebase';
 
 export async function signInWithGoogle() {
   const auth = getAuth(getFirebaseApp());
