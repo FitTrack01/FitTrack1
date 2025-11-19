@@ -12,6 +12,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { exercises } from '@/lib/data';
 import type { BodyPart } from '@/lib/types';
+import { GenerateResponse } from 'genkit';
 
 // Dynamically generate the exercise ID enum from the data file
 const exerciseIds = exercises.map(ex => ex.id) as [string, ...string[]];
@@ -81,22 +82,33 @@ const getWorkoutPlanFlow = ai.defineFlow(
     outputSchema: WorkoutPlanSchema,
   },
   async (input) => {
-    let output;
-    try {
-      const response = await prompt({ ...input, exercises: exerciseListForPrompt });
-      output = response.output;
-    } catch (e: any) {
-      if (e.message?.includes('503')) {
-        throw new Error('The workout generator is currently busy. Please try again in a moment.');
+    let response: GenerateResponse<z.infer<typeof WorkoutPlanSchema>> | undefined;
+    let attempts = 0;
+    const maxAttempts = 3;
+
+    while (attempts < maxAttempts) {
+      try {
+        response = await prompt({ ...input, exercises: exerciseListForPrompt });
+        break; // Success, exit loop
+      } catch (e: any) {
+        attempts++;
+        if (e.message?.includes('503') && attempts < maxAttempts) {
+          // Wait for a short duration before retrying
+          await new Promise(resolve => setTimeout(resolve, 1000 * attempts));
+          continue;
+        }
+        if (e.message?.includes('503')) {
+            throw new Error('The workout generator is currently busy. Please try again in a moment.');
+        }
+        // Re-throw other errors immediately
+        throw e;
       }
-      // Re-throw other errors
-      throw e;
     }
-
-
-    if (!output) {
+    
+    if (!response || !response.output) {
       throw new Error("Failed to generate a workout plan.");
     }
+    const output = response.output;
     
     // Validate that the returned exercise IDs are correct and add/reinforce data from the source of truth
     const validatedDays = output.days.map(day => {
