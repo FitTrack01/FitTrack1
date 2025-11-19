@@ -28,7 +28,7 @@ export function useExerciseLog() {
           }
         }
       }
-      // Save the cleaned log back to storage to ensure old entries are purged at the start of a new day.
+       // Save the cleaned log back to storage to ensure old entries are purged at the start of a new day.
       localStorage.setItem(STORAGE_KEY, JSON.stringify(logForToday));
     } catch (error) {
       console.error("Failed to parse exercise log from localStorage", error);
@@ -60,21 +60,10 @@ export function useExerciseLog() {
     }
     updateLog(newLog);
   }, [log]);
-
-  const markCompleted = useCallback((exerciseId: string) => {
-    // This function is used by the workout logging page.
-    // It should only ever MARK as complete, not toggle.
-    if (log[exerciseId]) {
-      return; // Already completed today.
-    }
-    const newLog = { ...log, [exerciseId]: new Date().toISOString() };
-    updateLog(newLog);
-  }, [log]);
-
+  
   const isCompleted = useCallback((exerciseId: string) => {
     return !!log[exerciseId];
   }, [log]);
 
-  return { isLoaded, isCompleted, toggleComplete, markCompleted, log };
+  return { isLoaded, isCompleted, toggleComplete, log };
 }
-

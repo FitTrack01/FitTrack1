@@ -15,7 +15,7 @@ export function useSetHistory(exerciseId: string) {
   const [sets, setSets] = useState<WorkoutSet[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [bestSet, setBestSet] = useState<WorkoutSet | null>(null);
-  const { markCompleted } = useExerciseLog();
+  const { toggleComplete, isCompleted } = useExerciseLog();
 
   useEffect(() => {
     try {
@@ -54,8 +54,10 @@ export function useSetHistory(exerciseId: string) {
       
       try {
         localStorage.setItem(getStorageKey(exerciseId), JSON.stringify(newSets));
-        // Automatically mark the exercise as completed for today
-        markCompleted(exerciseId);
+        // Automatically mark the exercise as completed for today if it's not already
+        if (!isCompleted(exerciseId)) {
+          toggleComplete(exerciseId);
+        }
         // Emit an event to notify other components
         setHistoryEmitter.emit('setLogged');
       } catch (error) {
@@ -63,13 +65,13 @@ export function useSetHistory(exerciseId: string) {
       }
       
       // Update best set if necessary
-      if (!bestSet || workoutSet.weight > bestSet.weight || (workoutSet.weight === bestSet.weight && workoutSet.reps > bestSet.reps)) {
+      if (!bestSet || workoutSet.weight > bestSet.weight || (workoutSet.weight === bestSet.weight && workoutSet.reps > best.reps)) {
           setBestSet(workoutSet);
       }
 
       return newSets;
     });
-  }, [exerciseId, bestSet, markCompleted]);
+  }, [exerciseId, bestSet, toggleComplete, isCompleted]);
 
   return { isLoaded, sets, addSet, bestSet };
 }
