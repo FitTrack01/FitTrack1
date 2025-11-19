@@ -26,7 +26,9 @@ export function useExerciseLog() {
           }
         }
         // Save the cleaned log back to storage to ensure old entries are purged.
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(logForToday));
+        if (JSON.stringify(parsedLog) !== JSON.stringify(logForToday)) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(logForToday));
+        }
       }
       
       // Set the state with only today's log
