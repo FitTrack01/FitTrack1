@@ -120,9 +120,9 @@ export function WorkoutPlanForm() {
                       <p className="text-sm text-muted-foreground">{ex.sets} sets of {ex.reps} reps</p>
                    </div>
                    <Button asChild variant="ghost" size="icon">
-                      <Link href={`/exercises/${ex.bodyPart.toLowerCase()}/${ex.id}`}>
+                      <Link href={`/workout/${ex.id}`}>
                         <ArrowRight className="h-5 w-5" />
-                        <span className="sr-only">View Exercise</span>
+                        <span className="sr-only">Start Workout</span>
                       </Link>
                    </Button>
                 </li>

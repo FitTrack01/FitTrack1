@@ -69,6 +69,42 @@
         "exerciseId",
         "isCompleted"
       ]
+    },
+    "WorkoutSet": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WorkoutSet",
+      "type": "object",
+      "description": "Represents a single set of an exercise performed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the workout set."
+        },
+        "exerciseId": {
+          "type": "string",
+          "description": "Reference to the Exercise."
+        },
+        "reps": {
+          "type": "number",
+          "description": "Number of repetitions performed."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Weight used for the set (in kg or lbs)."
+        },
+        "date": {
+          "type": "string",
+          "description": "The date and time the set was performed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "exerciseId",
+        "reps",
+        "weight",
+        "date"
+      ]
     }
   },
   "auth": {
@@ -113,8 +149,28 @@
             }
           ]
         }
+      },
+      {
+        "path": "/users/{userId}/workoutSets/{setId}",
+        "definition": {
+          "entityName": "WorkoutSet",
+          "schema": {
+            "$ref": "#/backend/entities/WorkoutSet"
+          },
+          "description": "Stores individual workout sets for a user. Path-based ownership ensures privacy.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "setId",
+              "description": "The unique identifier for the workout set."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. It leverages path-based ownership for user-specific data and segregates data types into distinct collections to simplify security rules.\n\n1.  **Authorization Independence:** The `userExerciseCompletions` subcollection denormalizes the user-exercise relationship by being nested under `/users/{userId}`. This eliminates the need for `get()` calls in security rules to verify ownership, as the path itself establishes the relationship. This ensures that creation and modification of completion records are atomic and independent of other data.\n\n2.  **Clarity of Intent:** The structure clearly separates user-specific exercise completions from global exercise data. The paths `/users/{userId}/exerciseCompletions/{completionId}` explicitly represent the relationship between users and their exercise completion records.\n\n3.  **QAPs Support:**\n    *   Secure `list` operations for user exercise completions are enabled by the path-based ownership structure. Rules can easily restrict access to a user's own exercise completions based on the `userId` in the path, preventing unauthorized listing of other users' data.\n    *   Global exercises can be securely listed, as they reside in a separate collection (`/exercises`) with potentially different security rules.\n\n4.  **Invariants:** The structure supports maintaining the integrity of ownership and timestamps. Ownership is enforced by the path structure, and timestamps (within `UserExerciseCompletion`) can be validated in security rules."
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. It leverages path-based ownership for user-specific data and segregates data types into distinct collections to simplify security rules.\n\n1.  **Authorization Independence:** The `userExerciseCompletions` and `workoutSets` subcollections denormalize the user-exercise relationship by being nested under `/users/{userId}`. This eliminates the need for `get()` calls in security rules to verify ownership, as the path itself establishes the relationship. This ensures that creation and modification of records are atomic and independent of other data.\n\n2.  **Clarity of Intent:** The structure clearly separates user-specific data from global exercise data. The paths `/users/{userId}/...` explicitly represent the relationship between users and their records.\n\n3.  **QAPs Support:**\n    *   Secure `list` operations for user data are enabled by the path-based ownership structure. Rules can easily restrict access to a user's own records based on the `userId` in the path, preventing unauthorized listing of other users' data.\n    *   Global exercises can be securely listed, as they reside in a separate collection (`/exercises`) with potentially different security rules.\n\n4.  **Invariants:** The structure supports maintaining the integrity of ownership and timestamps. Ownership is enforced by the path structure, and timestamps can be validated in security rules."
   }
 }

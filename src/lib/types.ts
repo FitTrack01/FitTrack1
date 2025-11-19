@@ -12,3 +12,11 @@ export type Exercise = {
   sets: number;
   reps: string;
 };
+
+export type WorkoutSet = {
+  id: string;
+  exerciseId: string;
+  reps: number;
+  weight: number;
+  date: string;
+};
