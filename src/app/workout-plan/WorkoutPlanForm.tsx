@@ -75,9 +75,9 @@ export function WorkoutPlanForm() {
         goal: values.goal,
       });
       savePlan(plan);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      setError('Sorry, I was unable to generate a workout plan. Please try again.');
+      setError(e.message || 'Sorry, I was unable to generate a workout plan. Please try again.');
     } finally {
       setIsLoading(false);
     }

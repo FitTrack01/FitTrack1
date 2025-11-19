@@ -81,7 +81,18 @@ const getWorkoutPlanFlow = ai.defineFlow(
     outputSchema: WorkoutPlanSchema,
   },
   async (input) => {
-    const { output } = await prompt({ ...input, exercises: exerciseListForPrompt });
+    let output;
+    try {
+      const response = await prompt({ ...input, exercises: exerciseListForPrompt });
+      output = response.output;
+    } catch (e: any) {
+      if (e.message?.includes('503')) {
+        throw new Error('The workout generator is currently busy. Please try again in a moment.');
+      }
+      // Re-throw other errors
+      throw e;
+    }
+
 
     if (!output) {
       throw new Error("Failed to generate a workout plan.");
