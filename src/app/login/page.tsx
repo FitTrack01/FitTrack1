@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -16,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
-  password: z.string().min(8, { message: 'Password must be at least 8 characters.' }),
+  password: z.string().min(1, { message: 'Password is required.' }),
 });
 
 const signupSchema = z.object({
@@ -25,74 +26,141 @@ const signupSchema = z.object({
   displayName: z.string().min(2, { message: 'Name is too short.' }),
 });
 
-
 type LoginValues = z.infer<typeof loginSchema>;
 type SignupValues = z.infer<typeof signupSchema>;
 
-function AuthForm() {
+function LoginForm({ onToggle, onError }: { onToggle: () => void; onError: (error: any) => void }) {
+  const [isLoading, setIsLoading] = useState(false);
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = async (values: LoginValues) => {
+    setIsLoading(true);
+    try {
+      await signInWithEmailPassword(values.email, values.password);
+    } catch (error) {
+      onError(error);
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="login-email">Email</Label>
+        <Input id="login-email" type="email" placeholder="e.g., you@example.com" {...register('email')} />
+        {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="login-password">Password</Label>
+        <Input id="login-password" type="password" placeholder="••••••••" {...register('password')} />
+        {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
+      </div>
+      <Button type="submit" disabled={isLoading} className="w-full text-lg py-6">
+        {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : 'Sign In'}
+      </Button>
+       <div className="mt-6 text-center text-sm">
+        <p>
+          Don't have an account?
+          <Button variant="link" onClick={onToggle} className="pl-2">
+            Sign Up
+          </Button>
+        </p>
+      </div>
+    </form>
+  );
+}
+
+function SignupForm({ onToggle, onError }: { onToggle: () => void; onError: (error: any) => void }) {
+  const [isLoading, setIsLoading] = useState(false);
+  const { register, handleSubmit, formState: { errors } } = useForm<SignupValues>({
+    resolver: zodResolver(signupSchema),
+  });
+
+  const onSubmit = async (values: SignupValues) => {
+    setIsLoading(true);
+    try {
+      await signUpWithEmailPassword(values.email, values.password, values.displayName);
+    } catch (error) {
+      onError(error);
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="signup-displayName">Name</Label>
+        <Input id="signup-displayName" placeholder="e.g., Jane Doe" {...register('displayName')} />
+        {errors.displayName && <p className="text-sm text-destructive">{errors.displayName.message}</p>}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="signup-email">Email</Label>
+        <Input id="signup-email" type="email" placeholder="e.g., you@example.com" {...register('email')} />
+        {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="signup-password">Password</Label>
+        <Input id="signup-password" type="password" placeholder="••••••••" {...register('password')} />
+        {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
+      </div>
+      <Button type="submit" disabled={isLoading} className="w-full text-lg py-6">
+        {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : 'Sign Up'}
+      </Button>
+      <div className="mt-6 text-center text-sm">
+        <p>
+          Already have an account?
+          <Button variant="link" onClick={onToggle} className="pl-2">
+            Sign In
+          </Button>
+        </p>
+      </div>
+    </form>
+  );
+}
+
+
+function AuthPageContent() {
     const [isLoginView, setIsLoginView] = useState(true);
-    const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const { toast } = useToast();
 
-    const form = useForm({
-        resolver: zodResolver(isLoginView ? loginSchema : signupSchema),
-        defaultValues: {
-            email: '',
-            password: '',
-            displayName: '',
-        },
-    });
-
-    const onSubmit = async (values: LoginValues | SignupValues) => {
-        setIsLoading(true);
-        setError(null);
-        try {
-            if (isLoginView) {
-                await signInWithEmailPassword(values.email, values.password);
-            } else {
-                const signupValues = values as SignupValues;
-                await signUpWithEmailPassword(signupValues.email, signupValues.password, signupValues.displayName);
+    const handleAuthError = (error: any) => {
+        let errorMessage = 'An unexpected error occurred. Please try again.';
+        if (error.code) {
+            switch (error.code) {
+                case 'auth/user-not-found':
+                    errorMessage = 'No account found with this email. Please sign up first.';
+                    break;
+                case 'auth/wrong-password':
+                    errorMessage = 'Incorrect password. Please try again.';
+                    break;
+                case 'auth/email-already-in-use':
+                    errorMessage = 'This email is already registered. Please sign in.';
+                    break;
+                case 'auth/invalid-email':
+                    errorMessage = 'Please enter a valid email address.';
+                    break;
+                case 'auth/weak-password':
+                    errorMessage = 'The password is too weak. Please choose a stronger password.';
+                    break;
+                default:
+                    errorMessage = error.message;
+                    break;
             }
-            // The useUser hook will handle redirecting on success
-        } catch (error: any) {
-            let errorMessage = 'An unexpected error occurred. Please try again.';
-            if (error.code) {
-                switch (error.code) {
-                    case 'auth/user-not-found':
-                        errorMessage = 'No account found with this email. Please sign up first.';
-                        break;
-                    case 'auth/wrong-password':
-                        errorMessage = 'Incorrect password. Please try again.';
-                        break;
-                    case 'auth/email-already-in-use':
-                        errorMessage = 'This email is already registered. Please sign in.';
-                        break;
-                    case 'auth/invalid-email':
-                        errorMessage = 'Please enter a valid email address.';
-                        break;
-                    case 'auth/weak-password':
-                        errorMessage = 'The password is too weak. Please choose a stronger password.';
-                        break;
-                    default:
-                        errorMessage = error.message;
-                        break;
-                }
-            }
-            setError(errorMessage);
-            toast({
-                variant: 'destructive',
-                title: 'Authentication Failed',
-                description: errorMessage,
-            });
-            setIsLoading(false);
         }
+        setError(errorMessage);
+        toast({
+            variant: 'destructive',
+            title: 'Authentication Failed',
+            description: errorMessage,
+        });
     };
 
     const toggleView = () => {
         setIsLoginView(!isLoginView);
         setError(null);
-        form.reset();
     };
 
     return (
@@ -102,46 +170,12 @@ function AuthForm() {
                 <CardDescription>{isLoginView ? 'Sign in to continue your fitness journey.' : 'Fill in the details to get started.'}</CardDescription>
             </CardHeader>
             <CardContent>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                    {!isLoginView && (
-                        <div className="space-y-2">
-                            <Label htmlFor="displayName">Name</Label>
-                            <Input id="displayName" placeholder="e.g., Jane Doe" {...form.register('displayName')} />
-                            {form.formState.errors.displayName && (
-                                <p className="text-sm text-destructive">{form.formState.errors.displayName.message}</p>
-                            )}
-                        </div>
-                    )}
-                    <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
-                        <Input id="email" type="email" placeholder="e.g., you@example.com" {...form.register('email')} />
-                        {form.formState.errors.email && (
-                            <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="password">Password</Label>
-                        <Input id="password" type="password" placeholder="••••••••" {...form.register('password')} />
-                         {form.formState.errors.password && (
-                            <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>
-                        )}
-                    </div>
-                    
-                    {error && <p className="text-sm text-destructive text-center">{error}</p>}
-
-                    <Button type="submit" disabled={isLoading} className="w-full text-lg py-6">
-                        {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : (isLoginView ? 'Sign In' : 'Sign Up')}
-                    </Button>
-                </form>
-                
-                <div className="mt-6 text-center text-sm">
-                    <p>
-                        {isLoginView ? "Don't have an account?" : 'Already have an account?'}
-                        <Button variant="link" onClick={toggleView} className="pl-2">
-                            {isLoginView ? 'Sign Up' : 'Sign In'}
-                        </Button>
-                    </p>
-                </div>
+                {isLoginView ? (
+                    <LoginForm onToggle={toggleView} onError={handleAuthError} />
+                ) : (
+                    <SignupForm onToggle={toggleView} onError={handleAuthError} />
+                )}
+                 {error && <p className="text-sm text-destructive text-center mt-4">{error}</p>}
             </CardContent>
         </Card>
     );
@@ -167,7 +201,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background p-4">
-      <AuthForm />
+      <AuthPageContent />
     </div>
   );
 }
