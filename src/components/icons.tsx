@@ -1,5 +1,5 @@
 import type { BodyPart } from '@/lib/types';
-import { Dumbbell, Footprints, Heart, Shield, User, Zap } from 'lucide-react';
+import { Dumbbell, Footprints, Heart, Shield, User, Zap, Droplets, BrainCircuit, Coffee } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export const BodyPartIcons: Record<BodyPart, LucideIcon> = {
@@ -14,3 +14,9 @@ export const BodyPartIcons: Record<BodyPart, LucideIcon> = {
 export const getIconForBodyPart = (bodyPart: BodyPart): LucideIcon => {
   return BodyPartIcons[bodyPart];
 };
+
+export const WellnessIcons = {
+  Hydration: Droplets,
+  Movement: Coffee,
+  Mindfulness: BrainCircuit,
+}

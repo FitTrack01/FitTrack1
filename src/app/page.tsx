@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Dumbbell, LineChart, BookOpen, ArrowRight } from 'lucide-react';
+import { Dumbbell, LineChart, BookOpen, ArrowRight, HeartPulse } from 'lucide-react';
 import { NotificationButton } from '@/components/NotificationButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ThemeToggleButton } from '@/components/ThemeToggleButton';
@@ -24,6 +24,12 @@ export default function Home() {
       href: '/manual',
       icon: BookOpen,
     },
+    {
+      title: 'Daily Wellness',
+      description: 'Track daily habits like hydration and mindfulness.',
+      href: '/wellness',
+      icon: HeartPulse,
+    }
   ];
 
   return (
