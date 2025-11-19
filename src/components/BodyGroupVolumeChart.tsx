@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo } from "react";
@@ -139,7 +140,7 @@ export function BodyGroupVolumeChart() {
                     stroke={bodyPartColors[part]}
                     strokeWidth={2.5}
                     filter="url(#glow)"
-                    dot={(props) => <Dot {...props} r={4} fill={bodyPartColors[part]} />}
+                    dot={({ key, ...rest }) => <Dot key={key} {...rest} r={4} fill={bodyPartColors[part]} />}
                     activeDot={{ r: 6 }}
                 />
             ))}
@@ -149,3 +150,4 @@ export function BodyGroupVolumeChart() {
     </Card>
   );
 }
+
