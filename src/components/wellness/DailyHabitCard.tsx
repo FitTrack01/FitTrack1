@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,9 +15,10 @@ interface DailyHabitCardProps {
   isCompleted: boolean;
   isLoaded: boolean;
   toggle: () => void;
+  showCheckbox?: boolean;
 }
 
-export function DailyHabitCard({ habitId, title, description, icon: Icon, isCompleted, isLoaded, toggle }: DailyHabitCardProps) {
+export function DailyHabitCard({ habitId, title, description, icon: Icon, isCompleted, isLoaded, toggle, showCheckbox = true }: DailyHabitCardProps) {
   
   if (!isLoaded) {
     return (
@@ -28,34 +30,33 @@ export function DailyHabitCard({ habitId, title, description, icon: Icon, isComp
 
   return (
     <Card
-      className={`transition-all duration-300 ${
+      onClick={toggle}
+      className={`transition-all duration-300 cursor-pointer ${
         isCompleted ? "bg-primary/10 border-primary/50" : "bg-card"
       }`}
     >
-      <Label htmlFor={habitId} className="cursor-pointer">
-        <CardContent className="p-4 flex items-center gap-4">
-          <div className="flex-shrink-0">
-            {isCompleted ? (
-              <CheckCircle2 className="h-8 w-8 text-primary" />
-            ) : (
-              <Icon className="h-8 w-8 text-muted-foreground" />
-            )}
-          </div>
-          <div className="flex-1">
-            <p className="text-lg font-semibold cursor-pointer">
-              {title}
-            </p>
-            <p className="text-sm text-muted-foreground">{description}</p>
-          </div>
-          <Checkbox
-            id={habitId}
-            checked={isCompleted}
-            onCheckedChange={toggle}
-            className="h-6 w-6"
-            aria-label={`Mark ${title} as complete`}
-          />
-        </CardContent>
-      </Label>
+      <CardContent className="p-4 flex items-center gap-4">
+        <div className="flex-shrink-0">
+          {isCompleted ? (
+            <CheckCircle2 className="h-8 w-8 text-primary" />
+          ) : (
+            <Icon className="h-8 w-8 text-muted-foreground" />
+          )}
+        </div>
+        <div className="flex-1">
+          <p className="text-lg font-semibold cursor-pointer">
+            {title}
+          </p>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </div>
+        {showCheckbox && (
+            <Checkbox
+                checked={isCompleted}
+                aria-label={`Mark ${title} as complete`}
+                className="h-6 w-6"
+            />
+        )}
+      </CardContent>
     </Card>
   );
 }

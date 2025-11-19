@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -45,6 +46,7 @@ export default function WellnessPage() {
             isCompleted={mindfulnessHabit.isCompleted}
             toggle={mindfulnessHabit.toggle}
             isLoaded={mindfulnessHabit.isLoaded}
+            showCheckbox={false}
           />
           {mindfulnessHabit.isCompleted && <BreathingExercise />}
         </div>
