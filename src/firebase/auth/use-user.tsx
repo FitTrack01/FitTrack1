@@ -25,32 +25,24 @@ export function useUser() {
         setUser(user);
         if (firestore) {
           const userRef = doc(firestore, 'users', user.uid);
-          try {
-            const userSnap = await getDoc(userRef);
-            if (!userSnap.exists()) {
-              const userData = {
-                uid: user.uid,
-                email: user.email,
-                displayName: user.displayName,
-                photoURL: user.photoURL,
-                createdAt: new Date().toISOString(),
-              };
-              // Create user profile if it doesn't exist
-              setDoc(userRef, userData).catch(err => {
-                const permissionError = new FirestorePermissionError({
-                  path: userRef.path,
-                  operation: 'create',
-                  requestResourceData: userData,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-              });
-            }
-          } catch (err) {
-             const permissionError = new FirestorePermissionError({
+          const userSnap = await getDoc(userRef);
+          if (!userSnap.exists()) {
+            const userData = {
+              uid: user.uid,
+              email: user.email,
+              displayName: user.displayName,
+              photoURL: user.photoURL,
+              createdAt: new Date().toISOString(),
+            };
+            // Create user profile if it doesn't exist
+            setDoc(userRef, userData).catch(err => {
+              const permissionError = new FirestorePermissionError({
                 path: userRef.path,
-                operation: 'get',
+                operation: 'create',
+                requestResourceData: userData,
               });
               errorEmitter.emit('permission-error', permissionError);
+            });
           }
         }
       } else {
