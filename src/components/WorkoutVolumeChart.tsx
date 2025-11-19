@@ -106,7 +106,6 @@ export function WorkoutVolumeChart() {
                             type="number"
                             name="Weight"
                             unit="kg"
-                            tickFormatter={(value) => `${value}kg`}
                             domain={['dataMin - 5', 'dataMax + 5']}
                             label={{ value: "Weight (kg)", angle: -90, position: 'insideLeft', offset: 10 }}
                         />
