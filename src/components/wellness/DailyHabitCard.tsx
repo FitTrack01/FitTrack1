@@ -15,7 +15,7 @@ interface DailyHabitCardProps {
 }
 
 export function DailyHabitCard({ habitId, title, description, icon: Icon }: DailyHabitCardProps) {
-  const { isCompleted, toggle, isLoaded } = useDailyHabit(habitId);
+  const { isCompleted, toggle, isLoaded } = useDaily_habit(habitId);
   
   if (!isLoaded) {
     return (
@@ -27,8 +27,7 @@ export function DailyHabitCard({ habitId, title, description, icon: Icon }: Dail
 
   return (
     <Card
-      onClick={toggle}
-      className={`cursor-pointer transition-all duration-300 ${
+      className={`transition-all duration-300 ${
         isCompleted ? "bg-primary/10 border-primary/50" : "bg-card"
       }`}
     >

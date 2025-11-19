@@ -10,7 +10,7 @@ type HabitState = {
   date: string; // ISO date string
 };
 
-export function useDailyHabit(habitId: string) {
+export function useDaily_habit(habitId: string) {
   const [isCompleted, setIsCompleted] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const storageKey = getStorageKey(habitId);
