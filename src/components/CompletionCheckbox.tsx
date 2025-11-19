@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useExerciseLog } from '@/hooks/use-exercise-log';
