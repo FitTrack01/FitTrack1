@@ -7,8 +7,11 @@ import { HydrationTracker } from '@/components/wellness/HydrationTracker';
 import { DailyHabitCard } from '@/components/wellness/DailyHabitCard';
 import { BreathingExercise } from '@/components/wellness/BreathingExercise';
 import { WellnessIcons } from '@/components/icons';
+import { useDailyHabit } from '@/hooks/use-daily-habit';
 
 export default function WellnessPage() {
+  const { isCompleted: isMindfulnessDone } = useDailyHabit("mindfulness_moment");
+
   return (
     <div className="flex flex-col min-h-dvh bg-background">
       <header className="p-4 sm:p-6 flex items-center gap-4 sticky top-0 bg-background/80 backdrop-blur-sm z-10 border-b">
@@ -36,7 +39,7 @@ export default function WellnessPage() {
             description="Focus on your breath and wind down."
             icon={WellnessIcons.Mindfulness}
           />
-          <BreathingExercise />
+          {isMindfulnessDone && <BreathingExercise />}
         </div>
       </main>
     </div>
