@@ -6,7 +6,7 @@ import type { Exercise } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ArrowLeft, Check, PlayCircle, Repeat, Target, Dumbbell } from 'lucide-react';
+import { ArrowLeft, PlayCircle, Repeat, Target, Dumbbell } from 'lucide-react';
 import { CompletionCheckbox } from '@/components/CompletionCheckbox';
 import { ReelsCarousel } from '@/components/ReelsCarousel';
 import { Separator } from '@/components/ui/separator';
@@ -133,6 +133,13 @@ export function ExerciseDetailClient({ exercise }: { exercise: Exercise }) {
           <section aria-labelledby="visual-guides">
              <h2 id="visual-guides" className="sr-only">Visual Guides from Instagram</h2>
              <ReelsCarousel reelUrls={exercise.reelUrls} />
+          </section>
+
+          <Separator />
+
+          <section aria-labelledby="completion-status">
+            <h2 id="completion-status" className="sr-only">Completion Status</h2>
+            <CompletionCheckbox exerciseId={exercise.id} exerciseName={exercise.name} />
           </section>
 
         </div>
