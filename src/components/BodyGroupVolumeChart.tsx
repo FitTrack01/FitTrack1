@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import {
   LineChart,
   Line,
@@ -15,9 +15,9 @@ import {
 } from "recharts";
 import { format, parseISO } from "date-fns";
 import { useAllSetHistory } from "@/hooks/use-all-set-history";
-import { exercises } from "@/lib/data";
+import { fetchExercises } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { bodyParts, type BodyPart } from "@/lib/types";
+import { bodyParts, type BodyPart, type Exercise } from "@/lib/types";
 
 const bodyPartColors: Record<BodyPart, string> = {
   Chest: "hsl(var(--chart-1))",
@@ -30,9 +30,18 @@ const bodyPartColors: Record<BodyPart, string> = {
 
 export function BodyGroupVolumeChart() {
   const allSets = useAllSetHistory();
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+
+  useEffect(() => {
+    async function loadExercises() {
+      const fetchedExercises = await fetchExercises();
+      setExercises(fetchedExercises);
+    }
+    loadExercises();
+  }, []);
 
   const data = useMemo(() => {
-    if (!allSets || allSets.length === 0) {
+    if (!allSets || allSets.length === 0 || exercises.length === 0) {
       return [];
     }
 
@@ -68,7 +77,7 @@ export function BodyGroupVolumeChart() {
     ).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
     return chartData;
-  }, [allSets]);
+  }, [allSets, exercises]);
 
   if (!allSets || allSets.length === 0) {
     return (
@@ -150,3 +159,5 @@ export function BodyGroupVolumeChart() {
     </Card>
   );
 }
+
+    

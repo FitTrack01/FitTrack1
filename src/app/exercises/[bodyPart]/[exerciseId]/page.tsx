@@ -1,4 +1,4 @@
-import { getExerciseById, exercises as allExercises } from '@/lib/data';
+import { getExerciseById, staticExercises } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { ExerciseDetailClient } from './ExerciseDetailClient';
 import type { Metadata } from 'next';
@@ -9,7 +9,7 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const exercise = getExerciseById(params.exerciseId);
+  const exercise = await getExerciseById(params.exerciseId);
   const title = exercise ? `${exercise.name} | FitTrack` : 'FitTrack';
 
   return {
@@ -19,14 +19,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export function generateStaticParams() {
-    return allExercises.map(exercise => ({
+    return staticExercises.map(exercise => ({
         bodyPart: exercise.bodyPart.toLowerCase(),
         exerciseId: exercise.id,
     }));
 }
 
-export default function ExerciseDetailPage({ params }: Props) {
-  const exercise = getExerciseById(params.exerciseId);
+export default async function ExerciseDetailPage({ params }: Props) {
+  const exercise = await getExerciseById(params.exerciseId);
 
   // Validate that the exercise exists and belongs to the correct body part category from the URL
   if (!exercise || exercise.bodyPart.toLowerCase() !== params.bodyPart.toLowerCase()) {
@@ -35,3 +35,5 @@ export default function ExerciseDetailPage({ params }: Props) {
   
   return <ExerciseDetailClient exercise={exercise} />;
 }
+
+    

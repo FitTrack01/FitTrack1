@@ -8,7 +8,7 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const exercise = getExerciseById(params.exerciseId);
+  const exercise = await getExerciseById(params.exerciseId);
   const title = exercise ? `Workout: ${exercise.name} | FitTrack` : 'FitTrack';
 
   return {
@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // We don't need generateStaticParams here because this is a dynamic page for any exercise.
 
-export default function ActiveWorkoutPage({ params }: Props) {
-  const exercise = getExerciseById(params.exerciseId);
+export default async function ActiveWorkoutPage({ params }: Props) {
+  const exercise = await getExerciseById(params.exerciseId);
 
   if (!exercise) {
     notFound();
@@ -28,3 +28,5 @@ export default function ActiveWorkoutPage({ params }: Props) {
   
   return <ActiveWorkoutClient exercise={exercise} />;
 }
+
+    

@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
 import type { WorkoutSet } from '@/lib/types';
-import { exercises } from '@/lib/data';
+import { staticExercises as exercises } from '@/lib/data';
 import { setHistoryEmitter } from '@/lib/events';
 
 export function useAllSetHistory() {
@@ -43,3 +44,5 @@ export function useAllSetHistory() {
 
   return allSets;
 }
+
+    

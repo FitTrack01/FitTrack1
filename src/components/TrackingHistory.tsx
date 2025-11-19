@@ -1,12 +1,24 @@
+
 "use client";
 
 import { useExerciseLog } from "@/hooks/use-exercise-log";
-import { exercises } from "@/lib/data";
+import { fetchExercises } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { format, parseISO, compareDesc } from "date-fns";
+import { useEffect, useState } from "react";
+import type { Exercise } from "@/lib/types";
 
 export function TrackingHistory() {
   const { isLoaded, log } = useExerciseLog();
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+
+  useEffect(() => {
+    async function loadExercises() {
+      const fetchedExercises = await fetchExercises();
+      setExercises(fetchedExercises);
+    }
+    loadExercises();
+  }, []);
 
   const completedExercises = Object.entries(log)
     .map(([exerciseId, isoDate]) => {
@@ -16,7 +28,7 @@ export function TrackingHistory() {
     .filter(Boolean)
     .sort((a, b) => compareDesc(a!.completedAt, b!.completedAt));
     
-  if (!isLoaded) {
+  if (!isLoaded || exercises.length === 0) {
     return (
       <Card>
         <CardHeader>
@@ -69,3 +81,5 @@ export function TrackingHistory() {
     </Card>
   );
 }
+
+    

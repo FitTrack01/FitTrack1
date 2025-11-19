@@ -31,7 +31,7 @@ service cloud.firestore {
      */
     match /exercises/{exerciseId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // No one can write to the global exercises list
+      allow create, update, delete: if request.auth != null; // Allow logged-in users to manage exercises
     }
 
     match /users/{userId} {
@@ -70,3 +70,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

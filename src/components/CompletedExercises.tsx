@@ -1,21 +1,33 @@
+
 "use client";
 
 import { useExerciseLog } from "@/hooks/use-exercise-log";
-import { exercises } from "@/lib/data";
+import { fetchExercises } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { isToday } from "date-fns";
+import { useEffect, useState } from "react";
+import type { Exercise } from "@/lib/types";
 
 export function CompletedExercises() {
   const { isLoaded, log } = useExerciseLog();
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  
+  useEffect(() => {
+    async function loadExercises() {
+      const fetchedExercises = await fetchExercises();
+      setExercises(fetchedExercises);
+    }
+    loadExercises();
+  }, []);
 
   const completedToday = exercises.filter(ex => {
     const completionDate = log[ex.id];
     return completionDate && isToday(new Date(completionDate));
   });
 
-  if (!isLoaded) {
+  if (!isLoaded || exercises.length === 0) {
     return (
         <Card>
             <CardHeader>
@@ -69,3 +81,5 @@ export function CompletedExercises() {
     </Card>
   );
 }
+
+    
