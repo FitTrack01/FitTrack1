@@ -28,7 +28,7 @@ export function useExerciseLog() {
           }
         }
       }
-      // Save the cleaned log back to storage to ensure old entries are purged.
+      // Save the cleaned log back to storage to ensure old entries are purged at the start of a new day.
       localStorage.setItem(STORAGE_KEY, JSON.stringify(logForToday));
     } catch (error) {
       console.error("Failed to parse exercise log from localStorage", error);
@@ -50,31 +50,26 @@ export function useExerciseLog() {
   }
 
   const toggleComplete = useCallback((exerciseId: string) => {
-    setLog(prevLog => {
-      const newLog = { ...prevLog };
-      if (newLog[exerciseId]) {
-        // If it exists (and is from today), remove it
-        delete newLog[exerciseId];
-      } else {
-        // Otherwise, add it with today's date
-        newLog[exerciseId] = new Date().toISOString();
-      }
-      updateLog(newLog);
-      return newLog;
-    });
-  }, []);
+    const newLog = { ...log };
+    if (newLog[exerciseId]) {
+      // If it exists (and is from today), remove it to unmark.
+      delete newLog[exerciseId];
+    } else {
+      // Otherwise, add it with today's date to mark as complete.
+      newLog[exerciseId] = new Date().toISOString();
+    }
+    updateLog(newLog);
+  }, [log]);
 
   const markCompleted = useCallback((exerciseId: string) => {
-    setLog(prevLog => {
-      // Only mark as complete if it's not already logged for today
-      if (prevLog[exerciseId]) {
-        return prevLog;
-      }
-      const newLog = { ...prevLog, [exerciseId]: new Date().toISOString() };
-      updateLog(newLog);
-      return newLog;
-    });
-  }, []);
+    // This function is used by the workout logging page.
+    // It should only ever MARK as complete, not toggle.
+    if (log[exerciseId]) {
+      return; // Already completed today.
+    }
+    const newLog = { ...log, [exerciseId]: new Date().toISOString() };
+    updateLog(newLog);
+  }, [log]);
 
   const isCompleted = useCallback((exerciseId: string) => {
     return !!log[exerciseId];
@@ -82,3 +77,4 @@ export function useExerciseLog() {
 
   return { isLoaded, isCompleted, toggleComplete, markCompleted, log };
 }
+
