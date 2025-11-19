@@ -2,21 +2,33 @@
 
 import {
   getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import { getFirebaseApp } from '@/firebase';
 
-export async function signInWithGoogle() {
+export async function signUpWithEmailPassword(email: string, password: string, displayName: string) {
   const auth = getAuth(getFirebaseApp());
-  const provider = new GoogleAuthProvider();
   try {
-    const result = await signInWithPopup(auth, provider);
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(userCredential.user, { displayName });
+    return userCredential.user;
+  } catch (error) {
+    console.error('Error signing up', error);
+    throw error;
+  }
+}
+
+export async function signInWithEmailPassword(email: string, password: string) {
+  const auth = getAuth(getFirebaseApp());
+  try {
+    const result = await signInWithEmailAndPassword(auth, email, password);
     return result.user;
   } catch (error) {
-    console.error('Error signing in with Google', error);
-    return null;
+    console.error('Error signing in', error);
+    throw error;
   }
 }
 
