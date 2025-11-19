@@ -36,8 +36,8 @@ export function ActiveWorkoutClient({ exercise }: { exercise: Exercise }) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      reps: undefined,
-      weight: undefined,
+      reps: '' as any,
+      weight: '' as any,
     },
   });
 
