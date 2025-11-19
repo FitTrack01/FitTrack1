@@ -98,7 +98,7 @@ const getWorkoutPlanFlow = ai.defineFlow(
           continue;
         }
         if (e.message?.includes('503')) {
-            throw new Error('The workout generator is currently busy. Please try again in a moment.');
+            throw new Error('The workout generator is currently at capacity. Please try again in a few moments.');
         }
         // Re-throw other errors immediately
         throw e;

@@ -78,7 +78,7 @@ export function WorkoutPlanForm() {
       savePlan(plan);
     } catch (e: any) {
       console.error(e);
-      setError(e.message || 'Sorry, I was unable to generate a workout plan. Please try again.');
+      setError(e.message || 'An unknown error occurred while generating the plan. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -268,7 +268,7 @@ export function WorkoutPlanForm() {
       {error && (
         <Card className="border-destructive">
           <CardHeader>
-            <CardTitle className="text-destructive">Error</CardTitle>
+            <CardTitle className="text-destructive">Generation Failed</CardTitle>
           </CardHeader>
           <CardContent>
             <p>{error}</p>
