@@ -15,28 +15,36 @@ export function useAllSetHistory() {
   const fetchAllSets = useCallback(() => {
     try {
       const setsFromStorage: WorkoutSet[] = [];
+      // Correctly iterate through ALL exercises to gather their sets
       exercises.forEach(exercise => {
         const storedSets = localStorage.getItem(getStorageKey(exercise.id));
         if (storedSets) {
-          setsFromStorage.push(...JSON.parse(storedSets));
+          try {
+            setsFromStorage.push(...JSON.parse(storedSets));
+          } catch (e) {
+            console.error(`Failed to parse sets for ${exercise.id}:`, e);
+          }
         }
       });
       setAllSets(setsFromStorage);
     } catch (error) {
-      console.error("Failed to parse set history from localStorage", error);
-    }
-    if (!isLoaded) {
-        setIsLoaded(true);
+      console.error("Failed to read set history from localStorage", error);
+    } finally {
+        if (!isLoaded) {
+            setIsLoaded(true);
+        }
     }
   }, [isLoaded]);
 
   useEffect(() => {
+    // Initial fetch
     fetchAllSets();
 
+    // Set up listener for subsequent updates
     const handleUpdate = () => fetchAllSets();
-
     setHistoryEmitter.on('update', handleUpdate);
 
+    // Cleanup listener
     return () => {
         setHistoryEmitter.off('update', handleUpdate);
     };
