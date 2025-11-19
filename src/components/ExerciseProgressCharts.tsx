@@ -131,6 +131,7 @@ export function ExerciseProgressCharts() {
                                         strokeWidth={2}
                                         dot={({ cx, cy, payload }) => (
                                           <Dot
+                                            key={payload.date}
                                             r={4}
                                             cx={cx}
                                             cy={cy}
