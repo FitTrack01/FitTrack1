@@ -2,9 +2,8 @@
 
 import { useAllSetHistory } from '@/hooks/use-all-set-history';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartStyle } from "@/components/ui/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, XAxis, YAxis } from "recharts";
-import { format } from "date-fns";
 import { useMemo } from 'react';
 
 export function TrainingVolumeChart() {
@@ -13,21 +12,20 @@ export function TrainingVolumeChart() {
     const chartData = useMemo(() => {
         if (!history || history.length === 0) return [];
         
-        const volumeByDay: { [key: string]: number } = {};
+        const volumeByReps: { [key: number]: number } = {};
         
         history.forEach(set => {
-            const day = format(new Date(set.date), 'yyyy-MM-dd');
             const volume = set.weight * set.reps;
-            if (volumeByDay[day]) {
-                volumeByDay[day] += volume;
+            if (volumeByReps[set.reps]) {
+                volumeByReps[set.reps] += volume;
             } else {
-                volumeByDay[day] = volume;
+                volumeByReps[set.reps] = volume;
             }
         });
 
-        return Object.entries(volumeByDay)
-            .map(([date, volume]) => ({ date, volume: Math.round(volume) }))
-            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        return Object.entries(volumeByReps)
+            .map(([reps, volume]) => ({ reps: parseInt(reps, 10), volume: Math.round(volume) }))
+            .sort((a, b) => a.reps - b.reps);
 
     }, [history]);
     
@@ -49,8 +47,8 @@ export function TrainingVolumeChart() {
         return (
              <Card>
                 <CardHeader>
-                    <CardTitle>Training Volume</CardTitle>
-                    <CardDescription>Visualizing your total weight lifted over time.</CardDescription>
+                    <CardTitle>Training Volume by Reps</CardTitle>
+                    <CardDescription>Visualizing your total weight lifted per repetition range.</CardDescription>
                 </CardHeader>
                 <CardContent className="h-72 flex items-center justify-center">
                     <p className="text-muted-foreground">Log some workouts to see your training volume.</p>
@@ -69,18 +67,18 @@ export function TrainingVolumeChart() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Training Volume</CardTitle>
-                <CardDescription>Total volume (Weight x Reps) lifted per day.</CardDescription>
+                <CardTitle>Training Volume by Reps</CardTitle>
+                <CardDescription>Total volume (Weight x Reps) lifted per rep count.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ChartContainer config={chartConfig} className="h-72 w-full">
                     <BarChart accessibilityLayer data={chartData}>
                         <XAxis
-                            dataKey="date"
+                            dataKey="reps"
                             tickLine={false}
                             axisLine={false}
                             tickMargin={8}
-                            tickFormatter={(value) => format(new Date(value), "MMM d")}
+                            tickFormatter={(value) => `${value} reps`}
                         />
                         <YAxis 
                             stroke="#888888"
@@ -88,12 +86,13 @@ export function TrainingVolumeChart() {
                             tickLine={false}
                             axisLine={false}
                             tickFormatter={(value) => `${value} kg`}
+                            domain={[0, 500]}
                         />
                         <ChartTooltip
                             cursor={false}
                             content={<ChartTooltipContent 
-                                labelFormatter={(label) => format(new Date(label), "eeee, MMM d")}
-                                formatter={(value) => `${value} kg`}
+                                labelFormatter={(label) => `${label} Reps`}
+                                formatter={(value) => `${value} kg total volume`}
                             />}
                         />
                         <Bar dataKey="volume" fill="var(--color-volume)" radius={4} />
