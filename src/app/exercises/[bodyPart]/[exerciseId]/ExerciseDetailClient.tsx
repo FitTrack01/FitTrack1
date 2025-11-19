@@ -7,8 +7,8 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, PlayCircle, Repeat, Target, Dumbbell } from 'lucide-react';
-import { ReelsCarousel } from '@/components/ReelsCarousel';
 import { Separator } from '@/components/ui/separator';
+import { CompletionCheckbox } from '@/components/CompletionCheckbox';
 
 export function ExerciseDetailClient({ exercise }: { exercise: Exercise }) {
   const videoPlaceholder = PlaceHolderImages.find(img => img.id === 'video-placeholder');
@@ -82,13 +82,14 @@ export function ExerciseDetailClient({ exercise }: { exercise: Exercise }) {
             </Card>
           </section>
 
-          <section>
+          <section className="space-y-4">
             <Button asChild size="lg" className="w-full">
               <Link href={`/workout/${exercise.id}`}>
                 <Dumbbell className="mr-2 h-5 w-5" />
                 Start Workout
               </Link>
             </Button>
+            <CompletionCheckbox exerciseId={exercise.id} exerciseName={exercise.name} />
           </section>
           
           <section aria-labelledby="sets-and-reps">
@@ -125,13 +126,6 @@ export function ExerciseDetailClient({ exercise }: { exercise: Exercise }) {
                 </li>
               ))}
             </ul>
-          </section>
-
-          <Separator />
-          
-          <section aria-labelledby="visual-guides">
-             <h2 id="visual-guides" className="sr-only">Visual Guides from Instagram</h2>
-             <ReelsCarousel reelUrls={exercise.reelUrls} />
           </section>
 
         </div>
