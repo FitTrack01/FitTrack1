@@ -10,7 +10,8 @@ import { WellnessIcons } from '@/components/icons';
 import { useDailyHabit } from '@/hooks/use-daily-habit';
 
 export default function WellnessPage() {
-  const { isCompleted: isMindfulnessDone } = useDailyHabit("mindfulness_moment");
+  const mindfulnessHabit = useDailyHabit("mindfulness_moment");
+  const movementHabit = useDailyHabit("movement_break");
 
   return (
     <div className="flex flex-col min-h-dvh bg-background">
@@ -32,14 +33,20 @@ export default function WellnessPage() {
             title="5-Minute Movement Break"
             description="Take a short walk or stretch."
             icon={WellnessIcons.Movement}
+            isCompleted={movementHabit.isCompleted}
+            toggle={movementHabit.toggle}
+            isLoaded={movementHabit.isLoaded}
           />
           <DailyHabitCard
             habitId="mindfulness_moment"
             title="2-Minute Mindfulness"
             description="Focus on your breath and wind down."
             icon={WellnessIcons.Mindfulness}
+            isCompleted={mindfulnessHabit.isCompleted}
+            toggle={mindfulnessHabit.toggle}
+            isLoaded={mindfulnessHabit.isLoaded}
           />
-          {isMindfulnessDone && <BreathingExercise />}
+          {mindfulnessHabit.isCompleted && <BreathingExercise />}
         </div>
       </main>
     </div>

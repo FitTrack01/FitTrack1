@@ -1,6 +1,5 @@
 "use client";
 
-import { useDailyHabit } from "@/hooks/use-daily-habit";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -12,10 +11,12 @@ interface DailyHabitCardProps {
   title: string;
   description: string;
   icon: LucideIcon;
+  isCompleted: boolean;
+  isLoaded: boolean;
+  toggle: () => void;
 }
 
-export function DailyHabitCard({ habitId, title, description, icon: Icon }: DailyHabitCardProps) {
-  const { isCompleted, toggle, isLoaded } = useDailyHabit(habitId);
+export function DailyHabitCard({ habitId, title, description, icon: Icon, isCompleted, isLoaded, toggle }: DailyHabitCardProps) {
   
   if (!isLoaded) {
     return (
