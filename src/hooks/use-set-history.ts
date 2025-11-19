@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { WorkoutSet } from '@/lib/types';
 import { useExerciseLog } from './use-exercise-log';
+import { setHistoryEmitter } from '@/lib/events';
 
 // This hook will manage workout set history in local storage for now.
 // Later, it can be updated to use Firebase for persistent storage.
@@ -54,6 +55,8 @@ export function useSetHistory(exerciseId: string) {
         localStorage.setItem(getStorageKey(exerciseId), JSON.stringify(newSets));
         // Automatically mark the exercise as completed for today
         markCompleted(exerciseId);
+        // Notify other components that set history has changed
+        setHistoryEmitter.emit('update');
       } catch (error) {
         console.error("Failed to save set history to localStorage", error);
       }
