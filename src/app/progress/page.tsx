@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { CompletedExercises } from '@/components/CompletedExercises';
 import { TrackingHistory } from '@/components/TrackingHistory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { WorkoutVolumeChart } from '@/components/WorkoutVolumeChart';
+import { ExerciseProgressCharts } from '@/components/ExerciseProgressCharts';
 
 export default function ProgressPage() {
   return (
@@ -34,7 +34,7 @@ export default function ProgressPage() {
           </TabsContent>
           <TabsContent value="performance">
             <section id="training-performance" className="pb-12">
-                <WorkoutVolumeChart />
+                <ExerciseProgressCharts />
             </section>
           </TabsContent>
           <TabsContent value="history">
