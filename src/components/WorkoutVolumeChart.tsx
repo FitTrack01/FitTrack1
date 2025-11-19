@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAllSetHistory } from '@/hooks/use-all-set-history';
@@ -5,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, LabelList } from "recharts";
 import { useMemo } from 'react';
-import { getExerciseById } from '@/lib/data';
 
 export function WorkoutVolumeChart() {
     const { isLoaded, allSets } = useAllSetHistory();
@@ -15,20 +15,19 @@ export function WorkoutVolumeChart() {
             return [];
         }
 
-        const volumeByExercise: Record<string, number> = {};
+        const maxWeightByRep: Record<string, number> = {};
 
         allSets.forEach(set => {
-            const exercise = getExerciseById(set.exerciseId);
-            if (exercise) {
-                const volume = set.reps * set.weight;
-                volumeByExercise[exercise.name] = (volumeByExercise[exercise.name] || 0) + volume;
+            const currentMax = maxWeightByRep[set.reps] || 0;
+            if (set.weight > currentMax) {
+                maxWeightByRep[set.reps] = set.weight;
             }
         });
         
-        return Object.entries(volumeByExercise).map(([name, volume]) => ({
-            name,
-            volume,
-        })).sort((a,b) => b.volume - a.volume);
+        return Object.entries(maxWeightByRep).map(([reps, weight]) => ({
+            reps: parseInt(reps),
+            weight,
+        })).sort((a,b) => a.reps - b.reps);
 
     }, [allSets]);
     
@@ -36,8 +35,8 @@ export function WorkoutVolumeChart() {
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle>Workout Volume</CardTitle>
-                    <CardDescription>Calculating your total volume per exercise...</CardDescription>
+                    <CardTitle>Max Weight per Rep</CardTitle>
+                    <CardDescription>Calculating your personal records...</CardDescription>
                 </CardHeader>
                 <CardContent className="h-96 flex items-center justify-center">
                     <p className="text-muted-foreground">Loading chart data...</p>
@@ -50,8 +49,8 @@ export function WorkoutVolumeChart() {
          return (
             <Card>
                 <CardHeader>
-                    <CardTitle>Workout Volume</CardTitle>
-                    <CardDescription>Your total volume (reps × weight) will be shown here.</CardDescription>
+                    <CardTitle>Max Weight per Rep</CardTitle>
+                    <CardDescription>Your max weight for different rep ranges will be shown here.</CardDescription>
                 </CardHeader>
                 <CardContent className="h-96 flex items-center justify-center">
                     <p className="text-muted-foreground">No workout sets logged yet.</p>
@@ -61,8 +60,8 @@ export function WorkoutVolumeChart() {
     }
     
     const chartConfig = {
-      volume: {
-        label: "Volume (kg)",
+      weight: {
+        label: "Weight (kg)",
         color: "hsl(var(--primary))",
       },
     };
@@ -70,23 +69,24 @@ export function WorkoutVolumeChart() {
     return (
         <Card>
             <CardHeader>
-                 <CardTitle>Workout Volume</CardTitle>
-                 <CardDescription>Total volume (reps × weight) per exercise.</CardDescription>
+                 <CardTitle>Max Weight per Rep</CardTitle>
+                 <CardDescription>Your personal best weight for each rep count.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ChartContainer config={chartConfig} className="h-96 w-full">
-                    <BarChart accessibilityLayer data={chartData} layout="vertical" margin={{ left: 10, right: 40 }}>
-                        <CartesianGrid horizontal={false} />
-                         <YAxis
-                            dataKey="name"
-                            type="category"
+                    <BarChart accessibilityLayer data={chartData} margin={{ top: 20, left: -10, right: 10 }}>
+                        <CartesianGrid vertical={false} />
+                         <XAxis
+                            dataKey="reps"
                             tickLine={false}
                             axisLine={false}
-                            tickMargin={10}
-                            width={100}
-                            tick={{fontSize: 12, fill: 'hsl(var(--foreground))'}}
+                            tickMargin={8}
+                            tickFormatter={(value) => `${value} reps`}
                          />
-                        <XAxis dataKey="volume" type="number" hide />
+                        <YAxis 
+                            dataKey="weight"
+                            tickFormatter={(value) => `${value}kg`}
+                        />
                         <ChartTooltip
                             cursor={false}
                             content={<ChartTooltipContent
@@ -95,10 +95,10 @@ export function WorkoutVolumeChart() {
                                 className="bg-card"
                             />}
                         />
-                         <Bar dataKey="volume" layout="vertical" radius={5} fill="hsl(var(--primary))">
+                         <Bar dataKey="weight" radius={8} fill="hsl(var(--primary))">
                             <LabelList
-                                dataKey="volume"
-                                position="right"
+                                dataKey="weight"
+                                position="top"
                                 offset={8}
                                 className="fill-foreground font-semibold"
                                 fontSize={12}
