@@ -25,6 +25,8 @@ export function useExerciseLog() {
           }
         }
         setLog(todayLog);
+        // **FIX**: Save the cleaned log back to storage to remove old entries
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(todayLog));
       }
     } catch (error) {
       console.error("Failed to parse exercise log from localStorage", error);
