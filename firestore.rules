@@ -36,10 +36,11 @@ service cloud.firestore {
 
     match /users/{userId} {
       /**
-       * @description A user can read and create their own profile, but cannot update or delete it.
+       * @description A user can read their own profile, create it, but cannot update or delete it.
        * @path /users/{userId}
        */
-      allow get, create: if isSignedIn() && isOwner(userId);
+      allow read: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
       allow list, update, delete: if false;
 
       /**
