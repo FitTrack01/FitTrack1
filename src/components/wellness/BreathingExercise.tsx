@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Play, Pause, RefreshCw } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-type BreathingExerciseType = 'box' | '4-7-8';
+type BreathingExerciseType = 'box' | '4-7-8' | 'equal';
 
 const exercises = {
   box: {
@@ -20,6 +20,12 @@ const exercises = {
     description: 'A calming breath for sleep.',
     pattern: [4, 7, 8],
     phases: ["Breathe In", "Hold", "Breathe Out"],
+  },
+  equal: {
+    name: 'Equal Breathing',
+    description: 'A simple technique to improve focus.',
+    pattern: [5, 5],
+    phases: ["Breathe In", "Breathe Out"],
   },
 };
 
@@ -82,9 +88,10 @@ export function BreathingExercise() {
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center space-y-6 text-center">
         <Tabs value={selectedExercise} onValueChange={(value) => setSelectedExercise(value as BreathingExerciseType)} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 bg-purple-200/50 dark:bg-purple-900/50 p-1 h-auto rounded-full">
-                <TabsTrigger value="box" className="text-sm py-1.5 rounded-full data-[state=active]:bg-purple-200 dark:data-[state=active]:bg-purple-800 data-[state=active]:text-purple-800 dark:data-[state=active]:text-purple-100 data-[state=active]:shadow-md">Box Breathing</TabsTrigger>
-                <TabsTrigger value="4-7-8" className="text-sm py-1.5 rounded-full data-[state=active]:bg-purple-200 dark:data-[state=active]:bg-purple-800 data-[state=active]:text-purple-800 dark:data-[state=active]:text-purple-100 data-[state=active]:shadow-md">Long Exhale</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-3 bg-purple-200/50 dark:bg-purple-900/50 p-1 h-auto rounded-full">
+                <TabsTrigger value="box" className="text-sm py-1.5 rounded-full data-[state=active]:bg-purple-200 dark:data-[state=active]:bg-purple-800 data-[state=active]:text-purple-800 dark:data-[state=active]:text-purple-100 data-[state=active]:shadow-md">Relax</TabsTrigger>
+                <TabsTrigger value="equal" className="text-sm py-1.5 rounded-full data-[state=active]:bg-purple-200 dark:data-[state=active]:bg-purple-800 data-[state=active]:text-purple-800 dark:data-[state=active]:text-purple-100 data-[state=active]:shadow-md">Focus</TabsTrigger>
+                <TabsTrigger value="4-7-8" className="text-sm py-1.5 rounded-full data-[state=active]:bg-purple-200 dark:data-[state=active]:bg-purple-800 data-[state=active]:text-purple-800 dark:data-[state=active]:text-purple-100 data-[state=active]:shadow-md">Sleep</TabsTrigger>
             </TabsList>
             <div className="pt-8 pb-4">
                 <div 
