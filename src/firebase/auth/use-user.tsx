@@ -24,25 +24,34 @@ export function useUser() {
       if (user) {
         setUser(user);
         if (firestore) {
-          const userRef = doc(firestore, 'users', user.uid);
-          const userSnap = await getDoc(userRef);
-          if (!userSnap.exists()) {
-            const userData = {
-              uid: user.uid,
-              email: user.email,
-              displayName: user.displayName,
-              photoURL: user.photoURL,
-              createdAt: new Date().toISOString(),
-            };
-            // Create user profile if it doesn't exist
-            setDoc(userRef, userData).catch(err => {
-              const permissionError = new FirestorePermissionError({
-                path: userRef.path,
-                operation: 'create',
-                requestResourceData: userData,
+          try {
+            const userRef = doc(firestore, 'users', user.uid);
+            const userSnap = await getDoc(userRef);
+            if (!userSnap.exists()) {
+              const userData = {
+                uid: user.uid,
+                email: user.email,
+                displayName: user.displayName,
+                photoURL: user.photoURL,
+                createdAt: new Date().toISOString(),
+              };
+              // Create user profile if it doesn't exist
+              setDoc(userRef, userData).catch(err => {
+                const permissionError = new FirestorePermissionError({
+                  path: userRef.path,
+                  operation: 'create',
+                  requestResourceData: userData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
               });
-              errorEmitter.emit('permission-error', permissionError);
-            });
+            }
+          } catch (error: any) {
+             // If the client is offline, we can't get the document.
+             // This is okay, we can just continue. The user object from auth is sufficient.
+            if (error.code !== 'unavailable') {
+               // We re-throw errors that are not "offline" errors
+               throw error;
+            }
           }
         }
       } else {
