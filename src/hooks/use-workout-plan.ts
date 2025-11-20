@@ -85,6 +85,7 @@ export function useWorkoutPlan() {
   return {
     isLoaded,
     activePlan,
+    startDate,
     savePlan,
     clearPlan,
     currentDayIndex,
