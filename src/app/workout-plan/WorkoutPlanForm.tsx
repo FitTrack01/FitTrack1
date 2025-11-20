@@ -116,7 +116,8 @@ export function WorkoutPlanForm() {
     const isMonthCompleted = actualDayNumber > 0 && actualDayNumber % 28 === 0 && allExercisesCompleted;
 
     // Clean up the day title, e.g., "Day 1 - Push" -> "Push"
-    const dayTitle = currentDayWorkout.day.replace(/Day \d+ - /i, '');
+    const dayTitle = currentDayWorkout.day.replace(/Day \d+\s*[:-]\s*/i, '');
+
 
     return (
        <Card>
@@ -141,7 +142,7 @@ export function WorkoutPlanForm() {
                   <p className="text-sm text-green-700 dark:text-green-300">Fantastic work! Keep up the momentum.</p>
                 </div>
               </div>
-          ) : allExercisesCompleted && (
+          ) : allExercisesCompleted && currentDayWorkout.exercises.length > 0 && (
             <div className="p-4 bg-green-100 dark:bg-green-900/50 border border-green-300 dark:border-green-700 rounded-lg flex items-center gap-4">
               <PartyPopper className="h-8 w-8 text-green-600 dark:text-green-400" />
               <div>
