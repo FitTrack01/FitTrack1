@@ -71,19 +71,19 @@ export function BodyGroupVolumeChart() {
     return chartData;
   }, [allSets, exercises]);
 
-  const showEmptyState = !allSets || allSets.length === 0;
+  const showEmptyState = !data || data.length === 0;
 
   return (
     <Card className="bg-card/50 dark:bg-card/20 border-border/50">
        <CardHeader>
           <CardTitle>Performance Over Time</CardTitle>
-          <CardDescription>Showing heaviest weight lifted per body part.</CardDescription>
+          <CardDescription>Showing heaviest weight lifted per body part today.</CardDescription>
         </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={400}>
           {showEmptyState ? (
              <div className="flex items-center justify-center h-full">
-                <p className="text-muted-foreground">No workout data for today. Mark an exercise as complete to see your progress!</p>
+                <p className="text-muted-foreground text-center">No workout data for today. Mark an exercise as complete to see your progress!</p>
              </div>
           ) : (
             <LineChart
@@ -136,6 +136,7 @@ export function BodyGroupVolumeChart() {
                       filter="url(#glow)"
                       dot={({ key, ...rest }) => <Dot key={key} {...rest} r={4} fill={bodyPartColors[part]} />}
                       activeDot={{ r: 6 }}
+                      connectNulls={false}
                   />
               ))}
             </LineChart>
