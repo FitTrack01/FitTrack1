@@ -21,7 +21,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { getWorkoutPlan } from '@/ai/flows/get-workout-plan';
 import type { WorkoutPlan } from '@/ai/flows/get-workout-plan';
 import { useWorkoutPlan } from '@/hooks/use-workout-plan';
-import { Loader2, ArrowRight, SkipForward } from 'lucide-react';
+import { useExerciseLog } from '@/hooks/use-exercise-log';
+import { Loader2, ArrowRight, SkipForward, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 
 const formSchema = z.object({
@@ -42,6 +43,8 @@ export function WorkoutPlanForm() {
     currentDayIndex,
     advanceDay,
   } = useWorkoutPlan();
+  
+  const { isCompleted, isLoaded: isLogLoaded } = useExerciseLog();
 
   const [bmi, setBmi] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -89,7 +92,7 @@ export function WorkoutPlanForm() {
     clearPlan();
   };
 
-  if (!isLoaded) {
+  if (!isLoaded || !isLogLoaded) {
     return (
       <Card>
         <CardContent className="p-6">
@@ -116,9 +119,12 @@ export function WorkoutPlanForm() {
             <ul className="space-y-2">
               {currentDayWorkout.exercises.map((ex) => (
                 <li key={ex.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                   <div className="flex-1">
-                      <p className="font-semibold text-lg">{ex.name}</p>
-                      <p className="text-sm text-muted-foreground">{ex.sets} sets of {ex.reps} reps</p>
+                   <div className="flex-1 flex items-center gap-3">
+                      {isCompleted(ex.id) && <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />}
+                      <div>
+                        <p className="font-semibold text-lg">{ex.name}</p>
+                        <p className="text-sm text-muted-foreground">{ex.sets} sets of {ex.reps} reps</p>
+                      </div>
                    </div>
                    <Button asChild variant="ghost" size="icon">
                       <Link href={`/workout/${ex.id}`}>
