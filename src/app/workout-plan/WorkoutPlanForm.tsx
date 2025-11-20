@@ -24,6 +24,7 @@ import { useWorkoutPlan } from '@/hooks/use-workout-plan';
 import { useExerciseLog } from '@/hooks/use-exercise-log';
 import { Loader2, ArrowRight, SkipForward, CheckCircle2, PartyPopper, SkipBack } from 'lucide-react';
 import Link from 'next/link';
+import { addDays, parseISO } from 'date-fns';
 
 const formSchema = z.object({
   height: z.coerce.number().positive('Height must be a positive number.'),
@@ -41,6 +42,7 @@ export function WorkoutPlanForm() {
     savePlan,
     clearPlan,
     currentDayIndex,
+    startDate,
     advanceDay,
     regressDay,
   } = useWorkoutPlan();
@@ -105,19 +107,21 @@ export function WorkoutPlanForm() {
     );
   }
 
-  if (activePlan) {
+  if (activePlan && startDate) {
+    // Calculate the specific date for the workout day being viewed
+    const planStartDate = parseISO(startDate);
+    const viewingDate = addDays(planStartDate, currentDayIndex);
+
     const workoutDayIndex = currentDayIndex % activePlan.days.length;
     const currentDayWorkout = activePlan.days[workoutDayIndex];
-    const allExercisesCompleted = currentDayWorkout.exercises.every(ex => isCompleted(ex.id));
+    const allExercisesCompleted = currentDayWorkout.exercises.every(ex => isCompleted(ex.id, viewingDate));
 
     // Calculate the actual day number (1-indexed)
     const actualDayNumber = currentDayIndex + 1;
     const isWeekCompleted = actualDayNumber > 0 && actualDayNumber % 7 === 0 && allExercisesCompleted;
     const isMonthCompleted = actualDayNumber > 0 && actualDayNumber % 28 === 0 && allExercisesCompleted;
 
-    // Clean up the day title, e.g., "Day 1 - Push" -> "Push"
-    const dayTitle = currentDayWorkout.day.replace(/Day \d+\s*[:-]\s*/i, '');
-
+    const dayTitle = currentDayWorkout.day.replace(/Day \d+\s*[:-]\s*/i, '').trim();
 
     return (
        <Card>
@@ -147,7 +151,7 @@ export function WorkoutPlanForm() {
               <PartyPopper className="h-8 w-8 text-green-600 dark:text-green-400" />
               <div>
                 <h4 className="font-bold text-green-800 dark:text-green-200">Workout Complete!</h4>
-                <p className="text-sm text-green-700 dark:text-green-300">Your today's workout is completed!</p>
+                <p className="text-sm text-green-700 dark:text-green-300">Today's workout is complete!</p>
               </div>
             </div>
           )}
@@ -160,7 +164,7 @@ export function WorkoutPlanForm() {
                 currentDayWorkout.exercises.map((ex) => (
                   <li key={ex.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                     <div className="flex-1 flex items-center gap-3">
-                        {isCompleted(ex.id) && <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />}
+                        {isCompleted(ex.id, viewingDate) && <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />}
                         <div>
                           <p className="font-semibold text-lg">{ex.name}</p>
                           <p className="text-sm text-muted-foreground">{ex.sets} sets of {ex.reps} reps</p>
@@ -183,7 +187,7 @@ export function WorkoutPlanForm() {
              <Button onClick={handleStopPlan} variant="destructive" className="w-full">
                Stop Workout Plan
              </Button>
-            <Button onClick={regressDay} variant="outline" className="w-full" disabled={currentDayIndex < 0}>
+            <Button onClick={regressDay} variant="outline" className="w-full" disabled={currentDayIndex <= 0}>
                 <SkipBack className="mr-2 h-4 w-4" />
                 Previous Day
             </Button>
