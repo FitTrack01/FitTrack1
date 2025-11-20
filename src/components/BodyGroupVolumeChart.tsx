@@ -71,19 +71,7 @@ export function BodyGroupVolumeChart() {
     return chartData;
   }, [allSets, exercises]);
 
-  if (!allSets || allSets.length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Performance Over Time</CardTitle>
-          <CardDescription>Your workout progress per body part will appear here once you log your sets.</CardDescription>
-        </CardHeader>
-        <CardContent className="h-96 flex items-center justify-center">
-          <p className="text-muted-foreground">No workout data yet. Go lift something!</p>
-        </CardContent>
-      </Card>
-    );
-  }
+  const showEmptyState = !allSets || allSets.length === 0;
 
   return (
     <Card className="bg-card/50 dark:bg-card/20 border-border/50">
@@ -93,63 +81,67 @@ export function BodyGroupVolumeChart() {
         </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={400}>
-          <LineChart
-            data={data}
-            margin={{
-              top: 5,
-              right: 30,
-              left: 20,
-              bottom: 40,
-            }}
-          >
-            <defs>
-              <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="4" result="coloredBlur" />
-                <feMerge>
-                  <feMergeNode in="coloredBlur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground) / 0.2)" />
-            <XAxis
-              dataKey="date"
-              tickFormatter={(str) => format(parseISO(str), "MMM d")}
-              stroke="hsl(var(--muted-foreground))"
-              tick={{ fill: 'hsl(var(--muted-foreground))' }}
-            />
-            <YAxis 
+          {showEmptyState ? (
+             <div className="flex items-center justify-center h-full">
+                <p className="text-muted-foreground">No workout data for today. Mark an exercise as complete to see your progress!</p>
+             </div>
+          ) : (
+            <LineChart
+              data={data}
+              margin={{
+                top: 5,
+                right: 30,
+                left: 20,
+                bottom: 40,
+              }}
+            >
+              <defs>
+                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+                  <feMerge>
+                    <feMergeNode in="coloredBlur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground) / 0.2)" />
+              <XAxis
+                dataKey="date"
+                tickFormatter={(str) => format(parseISO(str), "MMM d")}
                 stroke="hsl(var(--muted-foreground))"
                 tick={{ fill: 'hsl(var(--muted-foreground))' }}
-                label={{ value: 'Heaviest Weight (kg)', angle: -90, position: 'insideLeft', fill: 'hsl(var(--foreground))', dy: 60 }}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "hsl(var(--background) / 0.8)",
-                borderColor: "hsl(var(--border))",
-                color: "hsl(var(--foreground))",
-              }}
-              labelFormatter={(label) => format(parseISO(label), "eeee, MMM d")}
-              formatter={(value, name) => [`${value} kg`, name]}
-            />
-            <Legend wrapperStyle={{ bottom: 0 }} />
-            {(bodyParts as readonly BodyPart[]).map(part => (
-                 <Line
-                    key={part}
-                    type="monotone"
-                    dataKey={part}
-                    stroke={bodyPartColors[part]}
-                    strokeWidth={2.5}
-                    filter="url(#glow)"
-                    dot={({ key, ...rest }) => <Dot key={key} {...rest} r={4} fill={bodyPartColors[part]} />}
-                    activeDot={{ r: 6 }}
-                />
-            ))}
-          </LineChart>
+              />
+              <YAxis 
+                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  label={{ value: 'Heaviest Weight (kg)', angle: -90, position: 'insideLeft', fill: 'hsl(var(--foreground))', dy: 60 }}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "hsl(var(--background) / 0.8)",
+                  borderColor: "hsl(var(--border))",
+                  color: "hsl(var(--foreground))",
+                }}
+                labelFormatter={(label) => format(parseISO(label), "eeee, MMM d")}
+                formatter={(value, name) => [`${value} kg`, name]}
+              />
+              <Legend wrapperStyle={{ bottom: 0 }} />
+              {(bodyParts as readonly BodyPart[]).map(part => (
+                  <Line
+                      key={part}
+                      type="monotone"
+                      dataKey={part}
+                      stroke={bodyPartColors[part]}
+                      strokeWidth={2.5}
+                      filter="url(#glow)"
+                      dot={({ key, ...rest }) => <Dot key={key} {...rest} r={4} fill={bodyPartColors[part]} />}
+                      activeDot={{ r: 6 }}
+                  />
+              ))}
+            </LineChart>
+          )}
         </ResponsiveContainer>
       </CardContent>
     </Card>
   );
 }
-
-    
