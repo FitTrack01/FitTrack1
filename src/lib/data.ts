@@ -137,7 +137,7 @@ export const exercises: Exercise[] = [
     ],
     reelUrls: [],
     image: 'bent-over-row-image',
-    videoUrl: 'https://www.kapwing.com/videos/691eab56d3ccc206061b0907',
+    videoUrl: 'https://go.screenpal.com/watch/cTXYh9nqI6A',
   },
   {
     id: 'squat',
