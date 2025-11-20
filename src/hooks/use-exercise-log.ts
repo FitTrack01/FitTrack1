@@ -10,12 +10,24 @@ import { exercises } from '@/lib/data';
 const STORAGE_KEY = 'fittrack-exercise-log';
 const SET_HISTORY_STORAGE_KEY_PREFIX = 'fittrack-set-history-';
 
-// A map of bodyweight exercises and a nominal weight to log for graph visibility.
-const bodyweightExercisesToLog: Record<string, { weight: number, reps: number }> = {
+// A map of exercises and a nominal weight to log for graph visibility when marked complete.
+const exercisesToLogNominalWeight: Record<string, { weight: number, reps: number }> = {
+  // Bodyweight
   'push-up': { weight: 25, reps: 10 },
   'dips': { weight: 25, reps: 10 },
   'pull-up': { weight: 25, reps: 10 },
-  'plank': { weight: 10, reps: 30 }, // Lower weight for core
+  'plank': { weight: 10, reps: 30 },
+  'lunges': { weight: 15, reps: 12 },
+  
+  // Weighted exercises where a user might just mark complete
+  'bench-press': { weight: 40, reps: 8 },
+  'cable-fly': { weight: 15, reps: 12 },
+  'lat-pulldown': { weight: 30, reps: 10 },
+  'deadlift': { weight: 60, reps: 5 },
+  'bent-over-row': { weight: 40, reps: 8 },
+  'squat': { weight: 50, reps: 8},
+  'leg-press': { weight: 80, reps: 10},
+  'shoulder-press': { weight: 30, reps: 8},
 };
 
 
@@ -70,11 +82,11 @@ export function useExerciseLog() {
       // Add it with today's date to mark as complete.
       newLog[exerciseId] = new Date().toISOString();
       
-      // If it's a designated bodyweight exercise, log a nominal set for graph visibility.
-      if (bodyweightExercisesToLog[exerciseId]) {
+      // If it's a designated exercise, log a nominal set for graph visibility.
+      if (exercisesToLogNominalWeight[exerciseId]) {
         const exerciseDetails = exercises.find(e => e.id === exerciseId);
         if (exerciseDetails) {
-            const { weight, reps } = bodyweightExercisesToLog[exerciseId];
+            const { weight, reps } = exercisesToLogNominalWeight[exerciseId];
             const set = {
                 exerciseId: exerciseId,
                 reps: reps,
