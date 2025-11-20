@@ -419,3 +419,5 @@ export const staticExercises = exercises;
 
     
     
+
+    
