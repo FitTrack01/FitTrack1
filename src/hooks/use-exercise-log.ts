@@ -12,22 +12,41 @@ const SET_HISTORY_STORAGE_KEY_PREFIX = 'fittrack-set-history-';
 
 // A map of exercises and a nominal weight to log for graph visibility when marked complete.
 const exercisesToLogNominalWeight: Record<string, { weight: number, reps: number }> = {
-  // Bodyweight
+  // Chest
   'push-up': { weight: 25, reps: 10 },
-  'dips': { weight: 25, reps: 10 },
-  'pull-up': { weight: 25, reps: 10 },
-  'plank': { weight: 10, reps: 30 },
-  'lunges': { weight: 15, reps: 12 },
-  
-  // Weighted exercises where a user might just mark complete
   'bench-press': { weight: 40, reps: 8 },
   'cable-fly': { weight: 15, reps: 12 },
+  'dips': { weight: 25, reps: 10 },
+  
+  // Back
   'lat-pulldown': { weight: 30, reps: 10 },
   'deadlift': { weight: 60, reps: 5 },
+  'pull-up': { weight: 25, reps: 10 },
   'bent-over-row': { weight: 40, reps: 8 },
-  'squat': { weight: 50, reps: 8},
-  'leg-press': { weight: 80, reps: 10},
-  'shoulder-press': { weight: 30, reps: 8},
+
+  // Legs
+  'squat': { weight: 50, reps: 8 },
+  'leg-press': { weight: 80, reps: 10 },
+  'leg-extension': { weight: 20, reps: 15 },
+  'lunges': { weight: 15, reps: 12 },
+
+  // Arms
+  'bicep-curl': { weight: 10, reps: 12 },
+  'triceps-extensions': { weight: 15, reps: 12 },
+  'hammer-curls': { weight: 12, reps: 12 },
+  'tricep-dips': { weight: 20, reps: 12 },
+  
+  // Core
+  'plank': { weight: 10, reps: 30 },
+  'leg-raises': { weight: 5, reps: 15 },
+  'russian-twists': { weight: 5, reps: 20 },
+  'abdominal-training': { weight: 10, reps: 15},
+
+  // Shoulders
+  'shoulder-press': { weight: 30, reps: 8 },
+  'traps': { weight: 20, reps: 15 },
+  'lateral-raises': { weight: 8, reps: 15 },
+  'front-raises': { weight: 8, reps: 15 },
 };
 
 
