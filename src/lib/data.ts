@@ -137,7 +137,7 @@ export const exercises: Exercise[] = [
     ],
     reelUrls: [],
     image: 'bent-over-row-image',
-    videoUrl: 'https://drive.google.com/file/d/1cw1hFMGZ6_bT6CkxMYpoLyTeDlXfNfMf/preview',
+    videoUrl: 'https://docs.google.com/file/d/1cw1hFMGZ6_bT6CkxMYpoLyTeDlXfNfMf/preview',
   },
   {
     id: 'squat',
@@ -397,7 +397,7 @@ export const exercises: Exercise[] = [
       'Lower it back down and repeat with the other arm.',
       'Continue alternating arms.',
     ],
-    reelUrls: ['https://www.instagram.com/reel/DOinhyJDAwo/?utm_source=ig_web_copy_link'],
+    reelUrls: ['https://www.instagram.com/reel/DOinhyJDAwo/?utm_source=ig_web_copy_link', 'https://www.instagram.com/reel/DOinhyJDAwo/?utm_source=ig_web_button_share_sheet'],
     image: 'front-raises-image',
     videoUrl: 'https://ik.imagekit.io/x6cjipsih/front-raises.mp4',
   },
@@ -422,4 +422,5 @@ export const staticExercises = exercises;
     
 
     
+
 
