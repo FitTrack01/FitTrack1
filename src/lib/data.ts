@@ -137,7 +137,6 @@ export const exercises: Exercise[] = [
     ],
     reelUrls: [],
     image: 'bent-over-row-image',
-    videoUrl: 'https://screenpal.com/player/cTXYh9nqI6A',
   },
   {
     id: 'squat',
@@ -418,4 +417,5 @@ export const getExercises = () => exercises;
 // This function is for generating static params, so it needs to be synchronous.
 export const staticExercises = exercises;
 
+    
     
