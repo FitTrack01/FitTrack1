@@ -24,9 +24,11 @@ export function useAllSetHistory() {
             // Strictly filter for sets that were created today
             const todaySets = parsedSets.filter(set => {
               try {
-                return isToday(parseISO(set.date));
+                const setDate = parseISO(set.date);
+                return isToday(setDate);
               } catch (e) {
                 // Ignore sets with invalid date format
+                console.warn(`Invalid date format for set in ${storageKey}:`, set);
                 return false;
               }
             });
