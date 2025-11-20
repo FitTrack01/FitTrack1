@@ -88,24 +88,34 @@ const getWorkoutPlanFlow = ai.defineFlow(
   async (input) => {
     let response: GenerateResponse<z.infer<typeof WorkoutPlanSchema>> | undefined;
     let attempts = 0;
-    const maxAttempts = 3;
+    const maxAttempts = 5; // Increased attempts for more resilience
     let lastError: any = null;
 
     while (attempts < maxAttempts) {
+      attempts++;
       try {
         response = await prompt({ ...input, exercises: exerciseListForPrompt });
-        // If we get a response, clear last error and break
+        
+        // ==> VALIDATION: Check if the plan has 7 days. If not, it's a bad response.
+        if (response?.output?.days?.length !== 7) {
+            console.warn(`AI returned a plan with ${response?.output?.days?.length || 0} days. Retrying... (Attempt ${attempts})`);
+            lastError = new Error('AI failed to generate a 7-day plan.');
+            response = undefined; // Invalidate the response
+            await new Promise(resolve => setTimeout(resolve, 500)); // Wait before retrying
+            continue; // Force a retry
+        }
+
+        // If we get a valid 7-day response, clear last error and break
         lastError = null;
         break; 
       } catch (e: any) {
         lastError = e;
-        attempts++;
         if (e.message?.includes('503') && attempts < maxAttempts) {
           // Wait for a short duration before retrying for 503 errors
           await new Promise(resolve => setTimeout(resolve, 1000 * attempts));
           continue;
         }
-        // For other errors, or if max attempts are reached for 503, we will exit the loop.
+        // For other errors, or if max attempts are reached, we will exit the loop.
         break;
       }
     }
@@ -116,7 +126,7 @@ const getWorkoutPlanFlow = ai.defineFlow(
             throw new Error('The workout generator is currently at capacity. Please try again in a few moments.');
         }
         // Re-throw other errors with a generic message.
-        throw new Error('Failed to generate a workout plan due to an unexpected error.');
+        throw new Error('Failed to generate a workout plan due to an unexpected error. Please try again.');
     }
     
     if (!response || !response.output) {
