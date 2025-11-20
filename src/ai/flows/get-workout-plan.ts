@@ -59,7 +59,9 @@ User Information:
 - Goal: {{{goal}}}
 
 Your Task:
-Create a balanced 7-day workout plan using ONLY the exercises from the list below. Make sure to include 1-2 rest days.
+You MUST create a complete and balanced 7-day workout plan using ONLY the exercises from the list below. The final plan MUST have exactly 7 days.
+Include 1-2 rest days where the 'exercises' array is empty.
+
 Your instructions for each goal are:
 - When the user's goal is 'lose_weight', focus on full-body workouts with a mix of compound exercises, alternating with rest or active recovery days.
 - When the user's goal is 'build_muscle', create a split routine (e.g., Push/Pull/Legs/Rest/Upper/Lower/Rest).
