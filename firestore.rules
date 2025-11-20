@@ -27,13 +27,14 @@ service cloud.firestore {
 
     match /users/{userId} {
       /**
-       * @description A user can create their own profile. Any signed-in user can read a profile, but cannot update or delete it.
-       *              The user must be the owner of the document to create it.
+       * @description A user can create and update their own profile. Any signed-in user can read another user's profile.
+       *              Users cannot delete their own profile from the client.
        * @path /users/{userId}
        */
       allow read: if isSignedIn();
-      allow create: if isOwner(userId);
-      allow list, update, delete: if false;
+      allow create: if isOwner(userId) && request.resource.data.uid == userId;
+      allow update: if isOwner(userId);
+      allow list, delete: if false;
 
       /**
        * @description Enforces strict user-ownership for exercise completions. Only the authenticated user can manage their own records.

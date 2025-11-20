@@ -4,7 +4,7 @@
 import {useEffect, useState} from 'react';
 import {onAuthStateChanged, type User} from 'firebase/auth';
 import {useAuth, useFirestore} from '@/firebase';
-import {doc, getDoc, setDoc} from 'firebase/firestore';
+import {doc, getDoc, setDoc, serverTimestamp} from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
@@ -25,19 +25,26 @@ export function useUser() {
         setUser(user);
         if (firestore) {
           const userRef = doc(firestore, 'users', user.uid);
-          const userData = {
-            uid: user.uid,
-            email: user.email,
-            displayName: user.displayName,
-            photoURL: user.photoURL,
-            createdAt: new Date().toISOString(),
-          };
           
           try {
             const userSnap = await getDoc(userRef);
             if (!userSnap.exists()) {
               // Create user profile if it doesn't exist
-              await setDoc(userRef, userData);
+              const userData = {
+                uid: user.uid,
+                email: user.email,
+                displayName: user.displayName,
+                photoURL: user.photoURL,
+                createdAt: new Date().toISOString(),
+              };
+              setDoc(userRef, userData, { merge: true }).catch(error => {
+                const permissionError = new FirestorePermissionError({
+                  path: userRef.path,
+                  operation: 'create',
+                  requestResourceData: userData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+              });
             }
           } catch (error: any) {
              // If the client is offline, we can't get the document.
@@ -45,8 +52,7 @@ export function useUser() {
             if (error.code === 'permission-denied') {
                 const permissionError = new FirestorePermissionError({
                   path: userRef.path,
-                  operation: 'create',
-                  requestResourceData: userData,
+                  operation: 'get',
                 });
                 errorEmitter.emit('permission-error', permissionError);
             } else if (error.code !== 'unavailable') {
