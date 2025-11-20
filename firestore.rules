@@ -51,6 +51,15 @@ service cloud.firestore {
       }
     }
 
+    match /exercises/{exerciseId} {
+      /**
+       * @description Public read access to the global list of exercises. Writing is disallowed from the client.
+       * @path /exercises/{exerciseId}
+       */
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Helper functions
     function isSignedIn() {
       return request.auth != null;
@@ -61,5 +70,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
