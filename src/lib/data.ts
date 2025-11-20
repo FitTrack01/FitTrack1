@@ -397,7 +397,7 @@ export const exercises: Exercise[] = [
       'Lower it back down and repeat with the other arm.',
       'Continue alternating arms.',
     ],
-    reelUrls: [],
+    reelUrls: ['https://www.instagram.com/reel/DOinhyJDAwo/?utm_source=ig_web_copy_link'],
     image: 'front-raises-image',
     videoUrl: 'https://ik.imagekit.io/x6cjipsih/front-raises.mp4',
   },
@@ -422,3 +422,4 @@ export const staticExercises = exercises;
     
 
     
+
