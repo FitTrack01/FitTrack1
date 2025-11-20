@@ -106,11 +106,14 @@ export function WorkoutPlanForm() {
   }
 
   if (activePlan) {
-    const currentDayWorkout = activePlan.days[currentDayIndex % activePlan.days.length];
+    const workoutDayIndex = currentDayIndex % activePlan.days.length;
+    const currentDayWorkout = activePlan.days[workoutDayIndex];
     const allExercisesCompleted = currentDayWorkout.exercises.every(ex => isCompleted(ex.id));
 
-    const isWeekCompleted = (currentDayIndex + 1) % 7 === 0 && allExercisesCompleted;
-    const isMonthCompleted = (currentDayIndex + 1) % 28 === 0 && allExercisesCompleted;
+    // Calculate the actual day number (1-indexed)
+    const actualDayNumber = currentDayIndex + 1;
+    const isWeekCompleted = actualDayNumber > 0 && actualDayNumber % 7 === 0 && allExercisesCompleted;
+    const isMonthCompleted = actualDayNumber > 0 && actualDayNumber % 28 === 0 && allExercisesCompleted;
 
 
     return (
@@ -146,32 +149,38 @@ export function WorkoutPlanForm() {
             </div>
           )}
           <div>
-            <h3 className="font-bold text-xl mb-4">{currentDayWorkout.day}</h3>
+            <h3 className="font-bold text-xl mb-4">
+              Day {actualDayNumber}: {currentDayWorkout.day}
+            </h3>
             <ul className="space-y-2">
-              {currentDayWorkout.exercises.map((ex) => (
-                <li key={ex.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                   <div className="flex-1 flex items-center gap-3">
-                      {isCompleted(ex.id) && <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />}
-                      <div>
-                        <p className="font-semibold text-lg">{ex.name}</p>
-                        <p className="text-sm text-muted-foreground">{ex.sets} sets of {ex.reps} reps</p>
-                      </div>
-                   </div>
-                   <Button asChild variant="ghost" size="icon">
-                      <Link href={`/workout/${ex.id}`}>
-                        <ArrowRight className="h-5 w-5" />
-                        <span className="sr-only">Start Workout</span>
-                      </Link>
-                   </Button>
-                </li>
-              ))}
+              {currentDayWorkout.exercises.length > 0 ? (
+                currentDayWorkout.exercises.map((ex) => (
+                  <li key={ex.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                    <div className="flex-1 flex items-center gap-3">
+                        {isCompleted(ex.id) && <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />}
+                        <div>
+                          <p className="font-semibold text-lg">{ex.name}</p>
+                          <p className="text-sm text-muted-foreground">{ex.sets} sets of {ex.reps} reps</p>
+                        </div>
+                    </div>
+                    <Button asChild variant="ghost" size="icon">
+                        <Link href={`/workout/${ex.id}`}>
+                          <ArrowRight className="h-5 w-5" />
+                          <span className="sr-only">Start Workout</span>
+                        </Link>
+                    </Button>
+                  </li>
+                ))
+              ) : (
+                <li className="text-center text-muted-foreground p-4">Today is a rest day. Enjoy!</li>
+              )}
             </ul>
           </div>
           <div className="border-t pt-6 grid grid-cols-1 sm:grid-cols-3 gap-2">
              <Button onClick={handleStopPlan} variant="destructive" className="w-full">
                Stop Workout Plan
              </Button>
-            <Button onClick={regressDay} variant="outline" className="w-full">
+            <Button onClick={regressDay} variant="outline" className="w-full" disabled={currentDayIndex < 0}>
                 <SkipBack className="mr-2 h-4 w-4" />
                 Previous Day
             </Button>
@@ -320,3 +329,5 @@ export function WorkoutPlanForm() {
     </div>
   );
 }
+
+    

@@ -71,7 +71,7 @@ export function useWorkoutPlan() {
 
   const regressDay = useCallback(() => {
       setDayOffset(prevOffset => {
-          const newOffset = prevOffset - 1;
+          const newOffset = Math.max(0 - naturalDayIndex, prevOffset - 1); // Prevent going to negative day indices
           localStorage.setItem(CURRENT_DAY_OFFSET_KEY, newOffset.toString());
           return newOffset;
       });
@@ -90,3 +90,5 @@ export function useWorkoutPlan() {
     regressDay,
   };
 }
+
+    
