@@ -86,8 +86,11 @@ export function useExerciseLog() {
   
   const updateLog = (newLog: ExerciseLog) => {
      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(newLog));
-        setLog(newLog);
+        const currentStoredLog = localStorage.getItem(STORAGE_KEY);
+        const currentLog = currentStoredLog ? JSON.parse(currentStoredLog) : {};
+        const updatedLog = { ...currentLog, ...newLog };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedLog));
+        setLog(updatedLog);
       } catch (error) {
         console.error("Failed to save exercise log to localStorage", error);
         setLog(newLog); // Fallback to setting state directly
