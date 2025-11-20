@@ -17,7 +17,7 @@ export function useExerciseLog() {
   const [log, setLog] = useState<ExerciseLog>({});
   const [isLoaded, setIsLoaded] = useState(false);
 
-  useEffect(() => {
+  const getLogForToday = (): ExerciseLog => {
     let logForToday: ExerciseLog = {};
     try {
       const storedLog = localStorage.getItem(STORAGE_KEY);
@@ -39,54 +39,52 @@ export function useExerciseLog() {
       console.error("Failed to parse exercise log from localStorage", error);
       localStorage.setItem(STORAGE_KEY, JSON.stringify({}));
     }
-    
-    setLog(logForToday);
+    return logForToday;
+  };
+
+  useEffect(() => {
+    const todaysLog = getLogForToday();
+    setLog(todaysLog);
     setIsLoaded(true);
   }, []);
   
-  const updateLog = (newLog: ExerciseLog) => {
+  const updateLog = (newLogEntry: Partial<ExerciseLog>) => {
      try {
-        const currentStoredLog = localStorage.getItem(STORAGE_KEY);
-        let currentLog = {};
-        if (currentStoredLog) {
-          try {
-            const parsedLog = JSON.parse(currentStoredLog);
-            // Filter for today's entries before merging
-            for (const key in parsedLog) {
-                if (isToday(parseISO(parsedLog[key]))) {
-                currentLog[key] = parsedLog[key];
-                }
-            }
-          } catch(e) {
-             console.error("Error parsing current log", e);
-             currentLog = {};
+        const currentLogForToday = getLogForToday();
+        const updatedLog = { ...currentLogForToday, ...newLogEntry };
+        
+        // Clean up any undefined keys that may result from deletion
+        for (const key in updatedLog) {
+          if (updatedLog[key] === undefined) {
+            delete updatedLog[key];
           }
         }
 
-        const updatedLog = { ...currentLog, ...newLog };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedLog));
         setLog(updatedLog);
       } catch (error) {
         console.error("Failed to save exercise log to localStorage", error);
-        setLog(newLog); // Fallback to setting state directly
       }
   }
 
   const toggleComplete = useCallback((exerciseId: string) => {
-    const newLog = { ...log };
-    const isNowCompleted = !newLog[exerciseId];
+    const currentLogForToday = getLogForToday();
+    const isNowCompleted = !currentLogForToday[exerciseId];
+    
+    let newEntry: Partial<ExerciseLog> = {};
 
     if (isNowCompleted) {
-        newLog[exerciseId] = new Date().toISOString();
+        newEntry[exerciseId] = new Date().toISOString();
     } else {
-        delete newLog[exerciseId];
+        // Use undefined to signal deletion in updateLog
+        newEntry[exerciseId] = undefined;
     }
     
-    // Save the updated completion log
-    updateLog(newLog);
-  }, [log, updateLog]);
+    updateLog(newEntry);
+  }, []);
   
   const isCompleted = useCallback((exerciseId: string) => {
+    // We re-read from state here to ensure the UI is reactive
     return !!log[exerciseId];
   }, [log]);
 
