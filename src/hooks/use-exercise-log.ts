@@ -86,12 +86,8 @@ export function useExerciseLog() {
   
   const updateLog = (newLog: ExerciseLog) => {
      try {
-        // Read the latest state from storage first to avoid race conditions.
-        const storedLog = localStorage.getItem(STORAGE_KEY) || '{}';
-        const currentLog = JSON.parse(storedLog);
-        const updatedLog = { ...currentLog, ...newLog };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedLog));
-        setLog(updatedLog);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(newLog));
+        setLog(newLog);
       } catch (error) {
         console.error("Failed to save exercise log to localStorage", error);
         setLog(newLog); // Fallback to setting state directly
@@ -99,43 +95,53 @@ export function useExerciseLog() {
   }
 
   const toggleComplete = useCallback((exerciseId: string) => {
-    const newLog = { ...log };
-    const isNowCompleted = !newLog[exerciseId];
+    setLog(currentLog => {
+      const newLog = { ...currentLog };
+      const isNowCompleted = !newLog[exerciseId];
 
-    if (isNowCompleted) {
-      // Add it with today's date to mark as complete.
-      newLog[exerciseId] = new Date().toISOString();
-      
-      // If it's a designated exercise, log a nominal set for graph visibility.
-      if (exercisesToLogNominalWeight[exerciseId]) {
-        const exerciseDetails = exercises.find(e => e.id === exerciseId);
-        if (exerciseDetails) {
-            const { weight, reps } = exercisesToLogNominalWeight[exerciseId];
-            const set = {
-                exerciseId: exerciseId,
-                reps: reps,
-                weight: weight,
-                id: new Date().toISOString() + Math.random(),
-                date: new Date().toISOString(),
-            };
-            const storageKey = `${SET_HISTORY_STORAGE_KEY_PREFIX}${exerciseId}`;
-            try {
-                const existingSets = JSON.parse(localStorage.getItem(storageKey) || '[]');
-                const updatedSets = [...existingSets, set];
-                localStorage.setItem(storageKey, JSON.stringify(updatedSets));
-                setHistoryEmitter.emit('setLogged');
-            } catch (e) {
-                console.error("Failed to log nominal set for bodyweight exercise", e);
-            }
+      if (isNowCompleted) {
+        // Add it with today's date to mark as complete.
+        newLog[exerciseId] = new Date().toISOString();
+        
+        // If it's a designated exercise, log a nominal set for graph visibility.
+        if (exercisesToLogNominalWeight[exerciseId]) {
+          const exerciseDetails = exercises.find(e => e.id === exerciseId);
+          if (exerciseDetails) {
+              const { weight, reps } = exercisesToLogNominalWeight[exerciseId];
+              const set = {
+                  exerciseId: exerciseId,
+                  reps: reps,
+                  weight: weight,
+                  id: new Date().toISOString() + Math.random(),
+                  date: new Date().toISOString(),
+              };
+              const storageKey = `${SET_HISTORY_STORAGE_KEY_PREFIX}${exerciseId}`;
+              try {
+                  const existingSets = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                  const updatedSets = [...existingSets, set];
+                  localStorage.setItem(storageKey, JSON.stringify(updatedSets));
+                  setHistoryEmitter.emit('setLogged');
+              } catch (e) {
+                  console.error("Failed to log nominal set for bodyweight exercise", e);
+              }
+          }
         }
-      }
 
-    } else {
-      // If it exists (and is from today), remove it to unmark.
-      delete newLog[exerciseId];
-    }
-    updateLog(newLog);
-  }, [log]);
+      } else {
+        // If it exists (and is from today), remove it to unmark.
+        delete newLog[exerciseId];
+      }
+      
+      // Save the updated log to storage
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(newLog));
+      } catch (error) {
+        console.error("Failed to save exercise log to localStorage", error);
+      }
+      
+      return newLog;
+    });
+  }, []);
   
   const isCompleted = useCallback((exerciseId: string) => {
     return !!log[exerciseId];
