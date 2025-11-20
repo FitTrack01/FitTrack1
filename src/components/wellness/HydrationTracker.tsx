@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useHydration } from "@/hooks/use-hydration";
@@ -5,10 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { WellnessIcons } from "@/components/icons";
-import { Droplets, GlassWater, Plus } from "lucide-react";
+import { Droplets, GlassWater, Plus, Check } from "lucide-react";
 
 export function HydrationTracker() {
   const { intake, addIntake, goal, percentage, isLoaded } = useHydration();
+  const isGoalReached = intake >= goal;
 
   if (!isLoaded) {
     return (
@@ -36,7 +38,10 @@ export function HydrationTracker() {
           Hydration Tracker
         </CardTitle>
         <CardDescription>
-          Log your water intake to stay hydrated throughout the day.
+          {isGoalReached 
+            ? "You've reached your daily hydration goal. Great job!" 
+            : "Log your water intake to stay hydrated throughout the day."
+          }
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -48,13 +53,20 @@ export function HydrationTracker() {
         <Progress value={percentage} className="h-3 [&>div]:bg-blue-500" />
 
         <div className="grid grid-cols-2 gap-4">
-          <Button variant="outline" onClick={() => addIntake(250)} className="py-6 text-lg">
+          <Button variant="outline" onClick={() => addIntake(250)} disabled={isGoalReached} className="py-6 text-lg">
             <Plus className="mr-2 h-5 w-5" /> 250 ml
           </Button>
-          <Button variant="outline" onClick={() => addIntake(500)} className="py-6 text-lg">
+          <Button variant="outline" onClick={() => addIntake(500)} disabled={isGoalReached} className="py-6 text-lg">
             <Plus className="mr-2 h-5 w-5" /> 500 ml
           </Button>
         </div>
+
+        {isGoalReached && (
+          <div className="flex items-center justify-center text-green-600 font-medium">
+            <Check className="mr-2 h-5 w-5" />
+            Daily Goal Reached!
+          </div>
+        )}
       </CardContent>
     </Card>
   );

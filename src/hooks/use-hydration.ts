@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
@@ -50,11 +51,11 @@ export function useHydration() {
 
   const addIntake = useCallback((amount: number) => {
     setIntake(prevIntake => {
-      const newIntake = prevIntake + amount;
+      const newIntake = Math.min(goal, prevIntake + amount);
       saveState(newIntake);
       return newIntake;
     });
-  }, []);
+  }, [goal]);
   
   const percentage = Math.min(100, (intake / goal) * 100);
 
