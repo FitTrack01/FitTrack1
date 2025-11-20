@@ -28,10 +28,11 @@ service cloud.firestore {
     match /users/{userId} {
       /**
        * @description A user can create their own profile. Any signed-in user can read a profile, but cannot update or delete it.
+       *              The user must be the owner of the document to create it.
        * @path /users/{userId}
        */
       allow read: if isSignedIn();
-      allow create: if isSignedIn() && isOwner(userId);
+      allow create: if isOwner(userId);
       allow list, update, delete: if false;
 
       /**
@@ -39,7 +40,7 @@ service cloud.firestore {
        * @path /users/{userId}/exerciseCompletions/{completionId}
        */
       match /exerciseCompletions/{completionId} {
-        allow read, write: if isSignedIn() && isOwner(userId);
+        allow read, write: if isOwner(userId);
       }
       
       /**
@@ -47,7 +48,7 @@ service cloud.firestore {
        * @path /users/{userId}/workoutSets/{setId}
        */
       match /workoutSets/{setId} {
-        allow read, write: if isSignedIn() && isOwner(userId);
+        allow read, write: if isOwner(userId);
       }
     }
 
@@ -66,7 +67,7 @@ service cloud.firestore {
     }
 
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
   }
 }
