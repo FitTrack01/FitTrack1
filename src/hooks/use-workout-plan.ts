@@ -60,6 +60,8 @@ export function useWorkoutPlan() {
        console.error("Failed to clear workout plan from localStorage", error);
     }
   }, []);
+  
+  const naturalDayIndex = startDate ? differenceInDays(new Date(), parseISO(startDate)) : 0;
 
   const advanceDay = useCallback(() => {
       setDayOffset(prevOffset => {
@@ -71,13 +73,13 @@ export function useWorkoutPlan() {
 
   const regressDay = useCallback(() => {
       setDayOffset(prevOffset => {
-          const newOffset = Math.max(0 - naturalDayIndex, prevOffset - 1); // Prevent going to negative day indices
+          // Prevent the effective day from becoming negative
+          const newOffset = (naturalDayIndex + prevOffset > 0) ? prevOffset - 1 : prevOffset;
           localStorage.setItem(CURRENT_DAY_OFFSET_KEY, newOffset.toString());
           return newOffset;
       });
-  }, []);
+  }, [naturalDayIndex]);
   
-  const naturalDayIndex = startDate ? differenceInDays(new Date(), parseISO(startDate)) : 0;
   const currentDayIndex = naturalDayIndex + dayOffset;
 
   return {
@@ -90,5 +92,3 @@ export function useWorkoutPlan() {
     regressDay,
   };
 }
-
-    
