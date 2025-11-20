@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { useAllSetHistory } from '@/hooks/use-all-set-history';
-import { exercises, getExerciseById } from '@/lib/data';
+import { getExerciseById } from '@/lib/data';
 import type { BodyPart } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { format, parseISO } from 'date-fns';
@@ -81,7 +81,7 @@ export function BodyGroupVolumeChart() {
             <p className="text-muted-foreground">No workout data for today yet. Complete an exercise to see your progress!</p>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
@@ -104,7 +104,7 @@ export function BodyGroupVolumeChart() {
                 <Bar dataKey="Chest" fill={bodyPartColors.Chest} name="Chest" stackId="a" />
                 <Bar dataKey="Back" fill={bodyPartColors.Back} name="Back" stackId="a" />
                 <Bar dataKey="Legs" fill={bodyPartColors.Legs} name="Legs" stackId="a" />
-                <Bar dataKey="Arms" fill={bodyPartColors.Arms} name="Arms" stackId.a="a" />
+                <Bar dataKey="Arms" fill={bodyPartColors.Arms} name="Arms" stackId="a" />
                 <Bar dataKey="Core" fill={bodyPartColors.Core} name="Core" stackId="a" />
                 <Bar dataKey="Shoulders" fill={bodyPartColors.Shoulders} name="Shoulders" stackId="a" />
             </BarChart>
