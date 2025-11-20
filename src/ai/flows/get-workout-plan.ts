@@ -29,7 +29,7 @@ export type GetWorkoutPlanInput = z.infer<typeof GetWorkoutPlanInputSchema>;
 const WorkoutPlanSchema = z.object({
   summary: z.string().describe('A brief, encouraging summary of the recommended workout plan.'),
   days: z.array(z.object({
-    day: z.string().describe('The day of the week for the workout (e.g., "Day 1: Full Body").'),
+    day: z.string().describe('The day of the week for the workout (e.g., "Full Body").'),
     exercises: z.array(z.object({
         id: ExerciseIdEnum.describe("The unique ID of the exercise."),
         name: z.string().describe("The name of the exercise."),
@@ -86,28 +86,38 @@ const getWorkoutPlanFlow = ai.defineFlow(
     let response: GenerateResponse<z.infer<typeof WorkoutPlanSchema>> | undefined;
     let attempts = 0;
     const maxAttempts = 3;
+    let lastError: any = null;
 
     while (attempts < maxAttempts) {
       try {
         response = await prompt({ ...input, exercises: exerciseListForPrompt });
-        break; // Success, exit loop
+        // If we get a response, clear last error and break
+        lastError = null;
+        break; 
       } catch (e: any) {
+        lastError = e;
         attempts++;
         if (e.message?.includes('503') && attempts < maxAttempts) {
-          // Wait for a short duration before retrying
+          // Wait for a short duration before retrying for 503 errors
           await new Promise(resolve => setTimeout(resolve, 1000 * attempts));
           continue;
         }
-        if (e.message?.includes('503')) {
+        // For other errors, or if max attempts are reached for 503, we will exit the loop.
+        break;
+      }
+    }
+
+    if (lastError) {
+        // If we've finished the loop and still have an error, throw a user-friendly message.
+        if (lastError.message?.includes('503')) {
             throw new Error('The workout generator is currently at capacity. Please try again in a few moments.');
         }
-        // Re-throw other errors immediately
-        throw e;
-      }
+        // Re-throw other errors with a generic message.
+        throw new Error('Failed to generate a workout plan due to an unexpected error.');
     }
     
     if (!response || !response.output) {
-      throw new Error("Failed to generate a workout plan.");
+      throw new Error("Failed to generate a workout plan. The AI returned an empty response.");
     }
     const output = response.output;
     
