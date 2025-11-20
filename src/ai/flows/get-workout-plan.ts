@@ -29,7 +29,7 @@ export type GetWorkoutPlanInput = z.infer<typeof GetWorkoutPlanInputSchema>;
 const WorkoutPlanSchema = z.object({
   summary: z.string().describe('A brief, encouraging summary of the recommended workout plan.'),
   days: z.array(z.object({
-    day: z.string().describe('The day of the week for the workout (e.g., "Full Body").'),
+    day: z.string().describe('The day of the week for the workout (e.g., "Day 1 - Push", "Day 2 - Pull").'),
     exercises: z.array(z.object({
         id: ExerciseIdEnum.describe("The unique ID of the exercise."),
         name: z.string().describe("The name of the exercise."),
@@ -52,21 +52,22 @@ const prompt = ai.definePrompt({
   name: 'getWorkoutPlanPrompt',
   input: { schema: GetWorkoutPlanInputSchema },
   output: { schema: WorkoutPlanSchema },
-  prompt: `You are a certified personal trainer creating a 3-day workout plan for a user.
+  prompt: `You are a certified personal trainer creating a 7-day workout plan for a user.
 
 User Information:
 - BMI: {{{bmi}}}
 - Goal: {{{goal}}}
 
 Your Task:
-Create a balanced 3-day workout plan using ONLY the exercises from the list below.
+Create a balanced 7-day workout plan using ONLY the exercises from the list below. Make sure to include 1-2 rest days.
 Your instructions for each goal are:
-- When the user's goal is 'lose_weight', focus on full-body workouts with a mix of compound exercises.
-- When the user's goal is 'build_muscle', create a split routine (e.g., Push/Pull/Legs or Upper/Lower/Full).
-- When the user's goal is 'improve_fitness', provide a balanced 3-day full-body routine with a variety of exercises targeting different muscle groups each day.
+- When the user's goal is 'lose_weight', focus on full-body workouts with a mix of compound exercises, alternating with rest or active recovery days.
+- When the user's goal is 'build_muscle', create a split routine (e.g., Push/Pull/Legs/Rest/Upper/Lower/Rest).
+- When the user's goal is 'improve_fitness', provide a balanced 7-day routine with a variety of exercises targeting different muscle groups, including at least one full-body day and rest days.
 
-Select 4-5 exercises for each day. Ensure the exercise IDs you return are valid and exist in the provided list.
+Select 4-5 exercises for each workout day. Ensure the exercise IDs you return are valid and exist in the provided list.
 For each exercise in the plan, you MUST provide the correct 'id', 'name', 'bodyPart', 'sets', and 'reps' from the list.
+The 'day' property for each workout day should be descriptive (e.g., "Day 1 - Push Day", "Day 2 - Pull Day", "Day 3 - Leg Day", "Day 4 - Rest").
 
 Provide a brief, encouraging summary for the user about their new plan.
 

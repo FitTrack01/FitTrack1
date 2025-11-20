@@ -109,6 +109,10 @@ export function WorkoutPlanForm() {
     const currentDayWorkout = activePlan.days[currentDayIndex % activePlan.days.length];
     const allExercisesCompleted = currentDayWorkout.exercises.every(ex => isCompleted(ex.id));
 
+    const isWeekCompleted = (currentDayIndex + 1) % 7 === 0 && allExercisesCompleted;
+    const isMonthCompleted = (currentDayIndex + 1) % 28 === 0 && allExercisesCompleted;
+
+
     return (
        <Card>
         <CardHeader>
@@ -116,7 +120,23 @@ export function WorkoutPlanForm() {
           <CardDescription>{activePlan.summary}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {allExercisesCompleted && (
+          {isMonthCompleted ? (
+              <div className="p-4 bg-green-100 dark:bg-green-900/50 border border-green-300 dark:border-green-700 rounded-lg flex items-center gap-4">
+                <PartyPopper className="h-8 w-8 text-green-600 dark:text-green-400" />
+                <div>
+                  <h4 className="font-bold text-green-800 dark:text-green-200">1 Month Completed!</h4>
+                  <p className="text-sm text-green-700 dark:text-green-300">Incredible job! You've finished a full month.</p>
+                </div>
+              </div>
+          ) : isWeekCompleted ? (
+              <div className="p-4 bg-green-100 dark:bg-green-900/50 border border-green-300 dark:border-green-700 rounded-lg flex items-center gap-4">
+                <PartyPopper className="h-8 w-8 text-green-600 dark:text-green-400" />
+                <div>
+                  <h4 className="font-bold text-green-800 dark:text-green-200">1 Week Completed!</h4>
+                  <p className="text-sm text-green-700 dark:text-green-300">Fantastic work! Keep up the momentum.</p>
+                </div>
+              </div>
+          ) : allExercisesCompleted && (
             <div className="p-4 bg-green-100 dark:bg-green-900/50 border border-green-300 dark:border-green-700 rounded-lg flex items-center gap-4">
               <PartyPopper className="h-8 w-8 text-green-600 dark:text-green-400" />
               <div>
