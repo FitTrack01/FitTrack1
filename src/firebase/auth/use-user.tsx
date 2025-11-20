@@ -14,57 +14,52 @@ export function useUser() {
   const firestore = useFirestore();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isFirestoreLoading, setFirestoreLoading] = useState(true);
 
   useEffect(() => {
-    if (!auth) return;
+    if (!auth || !firestore) {
+      setIsLoading(false);
+      return;
+    };
+
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setIsLoading(true);
-      setFirestoreLoading(true);
       if (user) {
-        setUser(user);
-        
-        if (firestore) {
-          const userRef = doc(firestore, 'users', user.uid);
+        const userRef = doc(firestore, 'users', user.uid);
+        try {
+          // Check if the user document exists.
+          const userDoc = await getDoc(userRef);
           
-          try {
-            const userDoc = await getDoc(userRef);
+          if (!userDoc.exists()) {
+            // This case handles users who were created in Auth but their Firestore doc creation failed.
+            // It's a safety net. The primary creation logic is now in `signUpWithEmailPassword`.
             const userData = {
-                uid: user.uid,
-                email: user.email,
-                displayName: user.displayName,
-                photoURL: user.photoURL,
-                lastSignInTime: new Date().toISOString(),
+              uid: user.uid,
+              email: user.email,
+              displayName: user.displayName,
+              photoURL: user.photoURL,
+              createdAt: user.metadata.creationTime || new Date().toISOString(),
+              lastSignInTime: user.metadata.lastSignInTime || new Date().toISOString(),
             };
-
-            if (!userDoc.exists()) {
-                // If user document doesn't exist, create it.
-                await setDoc(userRef, {
-                    ...userData,
-                    createdAt: new Date().toISOString(),
-                });
-            } else {
-                // If it exists, update it (e.g., lastSignInTime)
-                await setDoc(userRef, userData, { merge: true });
-            }
-
-          } catch (error: any) {
-             if (error.code === 'permission-denied') {
-                const permissionError = new FirestorePermissionError({
-                  path: userRef.path,
-                  operation: 'get',
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            } else if (error.code !== 'unavailable') {
-               console.error("An unexpected error occurred while managing user profile:", error);
-            }
+            await setDoc(userRef, userData, { merge: true });
           }
+          // The user exists in Auth, now set the local state.
+          setUser(user);
+        } catch (error: any) {
+          console.error("Error verifying user profile in Firestore:", error);
+          if (error.code === 'permission-denied') {
+            const permissionError = new FirestorePermissionError({
+              path: userRef.path,
+              operation: 'get',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+          }
+           // Log out the user if their profile is inaccessible
+           setUser(null);
         }
       } else {
         setUser(null);
       }
       setIsLoading(false);
-      setFirestoreLoading(false);
     });
 
     return () => unsubscribe();
@@ -72,6 +67,6 @@ export function useUser() {
 
   return {
     user,
-    isLoading: isLoading || (user && isFirestoreLoading),
+    isLoading,
   };
 }
