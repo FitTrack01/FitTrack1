@@ -21,8 +21,15 @@ export function useAllSetHistory() {
           const storedSets = localStorage.getItem(storageKey);
           if (storedSets) {
             const parsedSets: WorkoutSet[] = JSON.parse(storedSets);
-            // Filter for sets that were created today
-            const todaySets = parsedSets.filter(set => isToday(parseISO(set.date)));
+            // Strictly filter for sets that were created today
+            const todaySets = parsedSets.filter(set => {
+              try {
+                return isToday(parseISO(set.date));
+              } catch (e) {
+                // Ignore sets with invalid date format
+                return false;
+              }
+            });
             sets.push(...todaySets);
           }
         });
@@ -41,6 +48,9 @@ export function useAllSetHistory() {
 
     setHistoryEmitter.on('setLogged', handleSetLogged);
 
+    // Also listen for a 'dayChanged' event or similar app-wide signal if available
+    // to re-fetch when the app is left open overnight. For now, this relies on reload.
+
     return () => {
       setHistoryEmitter.off('setLogged', handleSetLogged);
     };
@@ -49,5 +59,3 @@ export function useAllSetHistory() {
 
   return allSets;
 }
-
-    
