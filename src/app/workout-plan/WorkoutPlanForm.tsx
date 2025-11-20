@@ -22,7 +22,7 @@ import { getWorkoutPlan } from '@/ai/flows/get-workout-plan';
 import type { WorkoutPlan } from '@/ai/flows/get-workout-plan';
 import { useWorkoutPlan } from '@/hooks/use-workout-plan';
 import { useExerciseLog } from '@/hooks/use-exercise-log';
-import { Loader2, ArrowRight, SkipForward, CheckCircle2 } from 'lucide-react';
+import { Loader2, ArrowRight, SkipForward, CheckCircle2, PartyPopper } from 'lucide-react';
 import Link from 'next/link';
 
 const formSchema = z.object({
@@ -106,7 +106,8 @@ export function WorkoutPlanForm() {
 
   if (activePlan) {
     const currentDayWorkout = activePlan.days[currentDayIndex % activePlan.days.length];
-    
+    const allExercisesCompleted = currentDayWorkout.exercises.every(ex => isCompleted(ex.id));
+
     return (
        <Card>
         <CardHeader>
@@ -114,6 +115,15 @@ export function WorkoutPlanForm() {
           <CardDescription>{activePlan.summary}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+          {allExercisesCompleted && (
+            <div className="p-4 bg-green-100 dark:bg-green-900/50 border border-green-300 dark:border-green-700 rounded-lg flex items-center gap-4">
+              <PartyPopper className="h-8 w-8 text-green-600 dark:text-green-400" />
+              <div>
+                <h4 className="font-bold text-green-800 dark:text-green-200">Workout Complete!</h4>
+                <p className="text-sm text-green-700 dark:text-green-300">Your today's workout is completed!</p>
+              </div>
+            </div>
+          )}
           <div>
             <h3 className="font-bold text-xl mb-4">{currentDayWorkout.day}</h3>
             <ul className="space-y-2">
