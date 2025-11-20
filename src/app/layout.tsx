@@ -5,6 +5,7 @@ import { Poppins } from 'next/font/google';
 import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
+import { Chatbot } from '@/components/Chatbot';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -12,7 +13,7 @@ const poppins = Poppins({
   variable: '--font-poppins',
 });
 
-export const metadata: Metadata = {
+export const metadata = {
   title: 'FitTrack',
   description:
     'Your daily fitness companion to track exercises and stay motivated.',
@@ -28,6 +29,7 @@ export default function RootLayout({
       <body className={cn(poppins.variable, 'font-body antialiased h-full')}>
         <FirebaseClientProvider>
           {children}
+          <Chatbot />
           <FirebaseErrorListener />
         </FirebaseClientProvider>
         <Toaster />
