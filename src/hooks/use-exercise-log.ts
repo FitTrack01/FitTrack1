@@ -2,38 +2,24 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import { isToday, parseISO } from 'date-fns';
+import { isSameDay, parseISO } from 'date-fns';
 
 const STORAGE_KEY = 'fittrack-exercise-log';
 
-// Stores the completion date as an ISO string
+// Stores a record of exerciseId to the ISO date string of completion.
 export type ExerciseLog = Record<string, string>;
 
-// This function now lives outside the hook and is the single source of truth for getting today's log.
-const getLogForToday = (): ExerciseLog => {
-  let logForToday: ExerciseLog = {};
+// This function gets all logs, not just for today.
+const getFullLog = (): ExerciseLog => {
   try {
     const storedLog = localStorage.getItem(STORAGE_KEY);
     if (storedLog) {
-      const parsedLog: ExerciseLog = JSON.parse(storedLog);
-      
-      // Filter the parsed log to only include entries from today.
-      for (const exerciseId in parsedLog) {
-        if (Object.prototype.hasOwnProperty.call(parsedLog, exerciseId)) {
-          const completionDate = parsedLog[exerciseId];
-          if (completionDate && isToday(parseISO(completionDate))) {
-            logForToday[exerciseId] = completionDate;
-          }
-        }
-      }
+      return JSON.parse(storedLog);
     }
-    // This is a good place to do a one-time cleanup on load.
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(logForToday));
   } catch (error) {
     console.error("Failed to parse exercise log from localStorage", error);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({}));
   }
-  return logForToday;
+  return {};
 };
 
 export function useExerciseLog() {
@@ -41,51 +27,45 @@ export function useExerciseLog() {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const todaysLog = getLogForToday();
-    setLog(todaysLog);
+    setLog(getFullLog());
     setIsLoaded(true);
   }, []);
   
-  const updateLog = (newLogEntry: Partial<ExerciseLog>) => {
+  const updateLog = (newLog: ExerciseLog) => {
      try {
-        // Always start with a clean log for today.
-        const currentLogForToday = getLogForToday();
-        const updatedLog = { ...currentLogForToday, ...newLogEntry };
-        
-        // Clean up any undefined keys that may result from deletion.
-        for (const key in updatedLog) {
-          if (updatedLog[key] === undefined) {
-            delete updatedLog[key];
-          }
-        }
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedLog));
-        setLog(updatedLog);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(newLog));
+        setLog(newLog);
       } catch (error) {
         console.error("Failed to save exercise log to localStorage", error);
       }
   }
 
-  const toggleComplete = useCallback((exerciseId: string) => {
-    // Read the latest log for today to decide the next state.
-    const currentLogForToday = getLogForToday();
-    const isNowCompleted = !currentLogForToday[exerciseId];
+  const toggleComplete = useCallback((exerciseId: string, date: Date = new Date()) => {
+    const fullLog = getFullLog();
+    const completionDateStr = fullLog[exerciseId];
     
-    let newEntry: Partial<ExerciseLog> = {};
-
-    if (isNowCompleted) {
-        newEntry[exerciseId] = new Date().toISOString();
+    // Check if the exercise was completed on the given date
+    const isCurrentlyCompletedOnDate = !!(completionDateStr && isSameDay(parseISO(completionDateStr), date));
+    
+    if (isCurrentlyCompletedOnDate) {
+      // If it's already completed for this date, un-complete it by removing the entry.
+      // This is a simplification. A more robust solution for multiple completions would store an array of dates.
+      delete fullLog[exerciseId];
     } else {
-        // Use undefined to signal deletion in the updateLog function.
-        newEntry[exerciseId] = undefined;
+      // If not completed on this date, mark it as completed for this date.
+      fullLog[exerciseId] = date.toISOString();
     }
     
-    updateLog(newEntry);
+    updateLog(fullLog);
   }, []);
   
-  const isCompleted = useCallback((exerciseId: string) => {
-    // The component's state `log` is the source of truth for the UI.
-    return !!log[exerciseId];
+  const isCompleted = useCallback((exerciseId: string, date: Date = new Date()) => {
+    const completionDateStr = log[exerciseId];
+    if (!completionDateStr) {
+      return false;
+    }
+    // Check if the exercise was completed on the *specific date* passed to the function.
+    return isSameDay(parseISO(completionDateStr), date);
   }, [log]);
 
   return { isLoaded, isCompleted, toggleComplete, log };
