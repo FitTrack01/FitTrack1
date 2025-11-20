@@ -21,7 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { getWorkoutPlan } from '@/ai/flows/get-workout-plan';
 import type { WorkoutPlan } from '@/ai/flows/get-workout-plan';
 import { useWorkoutPlan } from '@/hooks/use-workout-plan';
-import { Loader2, ArrowRight } from 'lucide-react';
+import { Loader2, ArrowRight, SkipForward } from 'lucide-react';
 import Link from 'next/link';
 
 const formSchema = z.object({
@@ -40,6 +40,7 @@ export function WorkoutPlanForm() {
     savePlan,
     clearPlan,
     currentDayIndex,
+    advanceDay,
   } = useWorkoutPlan();
 
   const [bmi, setBmi] = useState<number | null>(null);
@@ -134,8 +135,9 @@ export function WorkoutPlanForm() {
              <Button onClick={handleStopPlan} variant="destructive" className="w-full">
                Stop Workout Plan
              </Button>
-             <Button onClick={handleStopPlan} variant="outline" className="w-full">
-               Change Workout Plan
+             <Button onClick={advanceDay} variant="outline" className="w-full">
+                <SkipForward className="mr-2 h-4 w-4" />
+                Next Day's Workout
              </Button>
           </div>
         </CardContent>
