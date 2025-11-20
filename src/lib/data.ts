@@ -136,7 +136,7 @@ export const exercises: Exercise[] = [
     ],
     reelUrls: [],
     image: 'bent-over-row-image',
-    videoUrl: 'https://ik.imagekit.io/x6cjipsih/bent-over-row.mp4',
+    videoUrl: 'https://screenapp.io/app/v/K__lYgat6Y',
   },
   {
     id: 'squat',
