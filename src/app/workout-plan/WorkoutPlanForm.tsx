@@ -103,8 +103,7 @@ export function WorkoutPlanForm() {
 
   if (activePlan) {
     const currentDayWorkout = activePlan.days[currentDayIndex % activePlan.days.length];
-    const dayNumber = (currentDayIndex % activePlan.days.length) + 1;
-
+    
     return (
        <Card>
         <CardHeader>
@@ -113,7 +112,7 @@ export function WorkoutPlanForm() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div>
-            <h3 className="font-bold text-xl mb-4">{`Day ${dayNumber}: ${currentDayWorkout.day}`}</h3>
+            <h3 className="font-bold text-xl mb-4">{currentDayWorkout.day}</h3>
             <ul className="space-y-2">
               {currentDayWorkout.exercises.map((ex) => (
                 <li key={ex.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
