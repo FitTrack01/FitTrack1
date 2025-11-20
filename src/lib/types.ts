@@ -6,7 +6,6 @@ export type Exercise = {
   name: string;
   bodyPart: BodyPart;
   instructions: string[];
-  reelUrls: string[];
   image: string;
   videoUrl?: string;
   sets: number;

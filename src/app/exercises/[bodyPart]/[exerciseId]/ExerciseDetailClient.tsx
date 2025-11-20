@@ -19,7 +19,7 @@ export function ExerciseDetailClient({ exercise }: { exercise: Exercise }) {
   let embedUrl: string | null = null;
   if (isInstagramReel) {
     embedUrl = exercise.videoUrl!.replace('/reel/', '/embed/');
-  } else if (exercise.videoUrl) {
+  } else if (exercise.videoUrl && (exercise.videoUrl.startsWith('https://www.youtube.com/embed/') || exercise.videoUrl.startsWith('https://www.screenpal.com/player/'))) {
     // This will handle YouTube, ScreenPal, etc.
     embedUrl = exercise.videoUrl;
   }
