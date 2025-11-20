@@ -15,13 +15,13 @@ export function ExerciseDetailClient({ exercise }: { exercise: Exercise }) {
   
   const isInstagramReel = exercise.videoUrl && exercise.videoUrl.includes('instagram.com/reel/');
   const isDirectVideo = exercise.videoUrl && (exercise.videoUrl.endsWith('.mp4') || exercise.videoUrl.includes('imagekit.io'));
-  const isEmbeddable = exercise.videoUrl && !isInstagramReel && !isDirectVideo; // for things like screenapp
   
   let embedUrl: string | null = null;
   if (isInstagramReel) {
     embedUrl = exercise.videoUrl!.replace('/reel/', '/embed/');
-  } else if (isEmbeddable) {
-    embedUrl = exercise.videoUrl!;
+  } else if (exercise.videoUrl) {
+    // This will handle YouTube, ScreenPal, etc.
+    embedUrl = exercise.videoUrl;
   }
   
   return (
