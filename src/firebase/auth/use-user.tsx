@@ -4,7 +4,7 @@
 import {useEffect, useState} from 'react';
 import {onAuthStateChanged, type User} from 'firebase/auth';
 import {useAuth, useFirestore} from '@/firebase';
-import {doc, getDoc} from 'firebase/firestore';
+import {doc, getDoc, setDoc, serverTimestamp} from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
@@ -23,26 +23,42 @@ export function useUser() {
       setFirestoreLoading(true);
       if (user) {
         setUser(user);
-        // The user profile is now created at sign-up. We just need to check for existence here if needed,
-        // but for app logic, the auth object is often sufficient.
-        // We can still try to get the doc to ensure everything is in sync.
+        
         if (firestore) {
           const userRef = doc(firestore, 'users', user.uid);
-          getDoc(userRef).catch((error: any) => {
-             // If the client is offline, we can't get the document.
-             // This is okay, we can just continue. The user object from auth is sufficient.
-            if (error.code === 'permission-denied') {
+          
+          try {
+            const userDoc = await getDoc(userRef);
+            const userData = {
+                uid: user.uid,
+                email: user.email,
+                displayName: user.displayName,
+                photoURL: user.photoURL,
+                lastSignInTime: new Date().toISOString(),
+            };
+
+            if (!userDoc.exists()) {
+                // If user document doesn't exist, create it.
+                await setDoc(userRef, {
+                    ...userData,
+                    createdAt: new Date().toISOString(),
+                });
+            } else {
+                // If it exists, update it (e.g., lastSignInTime)
+                await setDoc(userRef, userData, { merge: true });
+            }
+
+          } catch (error: any) {
+             if (error.code === 'permission-denied') {
                 const permissionError = new FirestorePermissionError({
                   path: userRef.path,
                   operation: 'get',
                 });
                 errorEmitter.emit('permission-error', permissionError);
             } else if (error.code !== 'unavailable') {
-               // We re-throw errors that are not "offline" or "permission-denied"
-               // This shouldn't happen for a simple getDoc, but it's good practice.
-               console.error("An unexpected error occurred while fetching user profile:", error);
+               console.error("An unexpected error occurred while managing user profile:", error);
             }
-          });
+          }
         }
       } else {
         setUser(null);
