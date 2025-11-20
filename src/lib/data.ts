@@ -137,7 +137,7 @@ export const exercises: Exercise[] = [
     ],
     reelUrls: [],
     image: 'bent-over-row-image',
-    videoUrl: 'https://go.screenpal.com/watch/cTXYh9nqI6A',
+    videoUrl: 'https://screenpal.com/player/cTXYh9nqI6A',
   },
   {
     id: 'squat',
