@@ -8,19 +8,34 @@ import {
   updateProfile,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
-import { getFirebaseApp } from '@/firebase';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { getFirebaseApp, firestore } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
 
 export async function signUpWithEmailPassword(email: string, password: string, displayName: string) {
   const auth = getAuth(getFirebaseApp());
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+
     // Ensure displayName is a non-empty string before updating the profile
     if (displayName && displayName.trim()) {
-      await updateProfile(userCredential.user, { displayName });
+      await updateProfile(user, { displayName });
     }
-    return userCredential.user;
+
+    // Create user profile document in Firestore
+    const userRef = doc(firestore, 'users', user.uid);
+    const userData = {
+      uid: user.uid,
+      email: user.email,
+      displayName: user.displayName,
+      photoURL: user.photoURL,
+      createdAt: new Date().toISOString(),
+    };
+    // Use setDoc to create the user profile document.
+    // This operation will be allowed by the security rules because the user is now authenticated.
+    await setDoc(userRef, userData);
+
+    return user;
   } catch (error) {
     console.error('Error signing up', error);
     throw error;
