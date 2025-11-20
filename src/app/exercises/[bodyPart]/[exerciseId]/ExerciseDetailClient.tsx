@@ -86,7 +86,7 @@ export function ExerciseDetailClient({ exercise }: { exercise: Exercise }) {
             <Button asChild size="lg" className="w-full">
               <Link href={`/workout/${exercise.id}`}>
                 <Dumbbell className="mr-2 h-5 w-5" />
-                Start Workout
+                Beat Ghost PR
               </Link>
             </Button>
             <CompletionCheckbox exerciseId={exercise.id} exerciseName={exercise.name} />
