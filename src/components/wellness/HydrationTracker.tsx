@@ -11,6 +11,7 @@ import { Droplets, GlassWater, Plus, Check } from "lucide-react";
 export function HydrationTracker() {
   const { intake, addIntake, goal, percentage, isLoaded } = useHydration();
   const isGoalReached = intake >= goal;
+  const displayIntake = Math.min(intake, goal);
 
   if (!isLoaded) {
     return (
@@ -46,7 +47,7 @@ export function HydrationTracker() {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="text-center">
-          <p className="text-4xl font-bold text-blue-500">{intake}<span className="text-lg font-medium text-muted-foreground">ml</span></p>
+          <p className="text-4xl font-bold text-blue-500">{displayIntake}<span className="text-lg font-medium text-muted-foreground">ml</span></p>
           <p className="text-sm text-muted-foreground">Goal: {goal}ml</p>
         </div>
         
