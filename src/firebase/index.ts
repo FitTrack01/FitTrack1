@@ -30,11 +30,14 @@ if (firebaseConfig && Object.keys(firebaseConfig).length > 0) {
         if (err.code == 'failed-precondition') {
           // Multiple tabs open, persistence can only be enabled in one.
           // This is a normal scenario.
+          persistenceEnabled = true; // Assume it's enabled in another tab
         } else if (err.code == 'unimplemented') {
           // The current browser does not support all of the
           // features required to enable persistence
+          console.warn("Firestore offline persistence is not supported in this browser.");
+        } else {
+            console.warn("Firestore offline persistence failed to enable:", err);
         }
-        console.warn("Firestore offline persistence failed to enable:", err);
       });
   }
 
