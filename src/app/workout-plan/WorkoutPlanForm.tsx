@@ -121,7 +121,7 @@ export function WorkoutPlanForm() {
     const isWeekCompleted = actualDayNumber > 0 && actualDayNumber % 7 === 0 && allExercisesCompleted;
     const isMonthCompleted = actualDayNumber > 0 && actualDayNumber % 28 === 0 && allExercisesCompleted;
 
-    const dayTitle = currentDayWorkout.day.replace(/Day \d+\s*[:-]\s*/i, '').trim();
+    const dayTitle = currentDayWorkout.day;
 
     return (
        <Card>
@@ -157,7 +157,7 @@ export function WorkoutPlanForm() {
           )}
           <div>
             <h3 className="font-bold text-xl mb-4">
-              Day {actualDayNumber}: {dayTitle}
+              {dayTitle}
             </h3>
             <ul className="space-y-2">
               {currentDayWorkout.exercises.length > 0 ? (
@@ -171,7 +171,7 @@ export function WorkoutPlanForm() {
                         </div>
                     </div>
                     <Button asChild variant="ghost" size="icon">
-                        <Link href={`/workout/${ex.id}`}>
+                        <Link href={`/exercises/${ex.bodyPart.toLowerCase()}/${ex.id}`}>
                           <ArrowRight className="h-5 w-5" />
                           <span className="sr-only">Start Workout</span>
                         </Link>
