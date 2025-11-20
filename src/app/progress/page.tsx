@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { CompletedExercises } from '@/components/CompletedExercises';
 import { TrackingHistory } from '@/components/TrackingHistory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BodyGroupVolumeChart } from '@/components/BodyGroupVolumeChart';
 
 export default function ProgressPage() {
   return (
@@ -21,20 +20,14 @@ export default function ProgressPage() {
       </header>
       <main className="flex-1 px-4 py-8">
         <Tabs defaultValue="today" className="w-full max-w-4xl mx-auto">
-          <TabsList className="grid w-full grid-cols-3 mb-6 bg-secondary p-2 h-auto rounded-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6 bg-secondary p-2 h-auto rounded-full">
             <TabsTrigger value="today" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">Today</TabsTrigger>
-            <TabsTrigger value="performance" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">Performance</TabsTrigger>
             <TabsTrigger value="history" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">History</TabsTrigger>
           </TabsList>
           
           <TabsContent value="today">
             <section id="completed-exercises" className="pb-6">
                 <CompletedExercises />
-            </section>
-          </TabsContent>
-          <TabsContent value="performance">
-             <section id="performance-chart" className="pb-12">
-                <BodyGroupVolumeChart />
             </section>
           </TabsContent>
           <TabsContent value="history">
