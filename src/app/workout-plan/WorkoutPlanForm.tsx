@@ -22,7 +22,7 @@ import { getWorkoutPlan } from '@/ai/flows/get-workout-plan';
 import type { WorkoutPlan } from '@/ai/flows/get-workout-plan';
 import { useWorkoutPlan } from '@/hooks/use-workout-plan';
 import { useExerciseLog } from '@/hooks/use-exercise-log';
-import { Loader2, ArrowRight, SkipForward, CheckCircle2, PartyPopper } from 'lucide-react';
+import { Loader2, ArrowRight, SkipForward, CheckCircle2, PartyPopper, SkipBack } from 'lucide-react';
 import Link from 'next/link';
 
 const formSchema = z.object({
@@ -42,6 +42,7 @@ export function WorkoutPlanForm() {
     clearPlan,
     currentDayIndex,
     advanceDay,
+    regressDay,
   } = useWorkoutPlan();
   
   const { isCompleted, isLoaded: isLogLoaded } = useExerciseLog();
@@ -150,10 +151,16 @@ export function WorkoutPlanForm() {
              <Button onClick={handleStopPlan} variant="destructive" className="w-full">
                Stop Workout Plan
              </Button>
-             <Button onClick={advanceDay} variant="outline" className="w-full">
-                <SkipForward className="mr-2 h-4 w-4" />
-                Next Day's Workout
-             </Button>
+             <div className="flex-1 grid grid-cols-2 gap-2">
+                <Button onClick={regressDay} variant="outline" className="w-full">
+                    <SkipBack className="mr-2 h-4 w-4" />
+                    Previous Day
+                </Button>
+                <Button onClick={advanceDay} variant="outline" className="w-full">
+                    <SkipForward className="mr-2 h-4 w-4" />
+                    Next Day
+                </Button>
+             </div>
           </div>
         </CardContent>
       </Card>

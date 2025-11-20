@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { WorkoutPlan } from '@/ai/flows/get-workout-plan';
-import { differenceInDays, parseISO, addDays } from 'date-fns';
+import { differenceInDays, parseISO } from 'date-fns';
 
 const PLAN_STORAGE_KEY = 'fittrack-workout-plan';
 const START_DATE_STORAGE_KEY = 'fittrack-workout-start-date';
@@ -68,6 +68,14 @@ export function useWorkoutPlan() {
           return newOffset;
       });
   }, []);
+
+  const regressDay = useCallback(() => {
+      setDayOffset(prevOffset => {
+          const newOffset = prevOffset - 1;
+          localStorage.setItem(CURRENT_DAY_OFFSET_KEY, newOffset.toString());
+          return newOffset;
+      });
+  }, []);
   
   const naturalDayIndex = startDate ? differenceInDays(new Date(), parseISO(startDate)) : 0;
   const currentDayIndex = naturalDayIndex + dayOffset;
@@ -79,5 +87,6 @@ export function useWorkoutPlan() {
     clearPlan,
     currentDayIndex,
     advanceDay,
+    regressDay,
   };
 }
