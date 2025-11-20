@@ -147,20 +147,18 @@ export function WorkoutPlanForm() {
               ))}
             </ul>
           </div>
-          <div className="border-t pt-6 flex flex-col sm:flex-row gap-2">
+          <div className="border-t pt-6 grid grid-cols-1 sm:grid-cols-3 gap-2">
              <Button onClick={handleStopPlan} variant="destructive" className="w-full">
                Stop Workout Plan
              </Button>
-             <div className="flex-1 grid grid-cols-2 gap-2">
-                <Button onClick={regressDay} variant="outline" className="w-full">
-                    <SkipBack className="mr-2 h-4 w-4" />
-                    Previous Day
-                </Button>
-                <Button onClick={advanceDay} variant="outline" className="w-full">
-                    <SkipForward className="mr-2 h-4 w-4" />
-                    Next Day
-                </Button>
-             </div>
+            <Button onClick={regressDay} variant="outline" className="w-full">
+                <SkipBack className="mr-2 h-4 w-4" />
+                Previous Day
+            </Button>
+            <Button onClick={advanceDay} variant="outline" className="w-full">
+                <SkipForward className="mr-2 h-4 w-4" />
+                Next Day
+            </Button>
           </div>
         </CardContent>
       </Card>
