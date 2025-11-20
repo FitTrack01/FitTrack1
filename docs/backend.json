@@ -135,6 +135,11 @@
             "type": "string",
             "format": "date-time",
             "description": "The timestamp when the user profile was created."
+        },
+        "lastSignInTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the user last signed in."
         }
       },
       "required": ["uid", "email", "createdAt"]

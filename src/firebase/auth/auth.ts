@@ -9,7 +9,7 @@ import {
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import { getFirebaseApp, firestore } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, updateDoc } from 'firebase/firestore';
 
 export async function signUpWithEmailPassword(email: string, password: string, displayName: string) {
   const auth = getAuth(getFirebaseApp());
@@ -46,7 +46,15 @@ export async function signInWithEmailPassword(email: string, password: string) {
   const auth = getAuth(getFirebaseApp());
   try {
     const result = await signInWithEmailAndPassword(auth, email, password);
-    return result.user;
+    const user = result.user;
+
+    // Update the last sign-in time in Firestore
+    const userRef = doc(firestore, 'users', user.uid);
+    await updateDoc(userRef, {
+      lastSignInTime: new Date().toISOString(),
+    });
+
+    return user;
   } catch (error)
   {
     console.error('Error signing in', error);
