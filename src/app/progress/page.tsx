@@ -3,7 +3,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CompletedExercises } from '@/components/CompletedExercises';
 import { TrackingHistory } from '@/components/TrackingHistory';
-import { BodyGroupVolumeChart } from '@/components/BodyGroupVolumeChart';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function ProgressPage() {
@@ -21,10 +20,9 @@ export default function ProgressPage() {
       </header>
       <main className="flex-1 px-4 py-8">
         <Tabs defaultValue="today" className="w-full max-w-4xl mx-auto">
-          <TabsList className="grid w-full grid-cols-3 mb-6 bg-secondary p-2 h-auto rounded-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6 bg-secondary p-2 h-auto rounded-full">
             <TabsTrigger value="today" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">Today</TabsTrigger>
             <TabsTrigger value="history" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">History</TabsTrigger>
-             <TabsTrigger value="performance" className="text-base py-2.5 rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg">Performance</TabsTrigger>
           </TabsList>
           
           <TabsContent value="today">
@@ -35,11 +33,6 @@ export default function ProgressPage() {
           <TabsContent value="history">
             <section id="tracking-history" className="pb-12">
                 <TrackingHistory />
-            </section>
-          </TabsContent>
-          <TabsContent value="performance">
-            <section id="performance-chart" className="pb-12">
-              <BodyGroupVolumeChart />
             </section>
           </TabsContent>
         </Tabs>
