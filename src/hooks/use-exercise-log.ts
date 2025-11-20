@@ -3,8 +3,21 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { isToday, parseISO } from 'date-fns';
+import { setHistoryEmitter } from '@/lib/events';
+import type { Exercise } from '@/lib/types';
+import { exercises } from '@/lib/data';
 
 const STORAGE_KEY = 'fittrack-exercise-log';
+const SET_HISTORY_STORAGE_KEY_PREFIX = 'fittrack-set-history-';
+
+// A map of bodyweight exercises and a nominal weight to log for graph visibility.
+const bodyweightExercisesToLog: Record<string, { weight: number, reps: number }> = {
+  'push-up': { weight: 25, reps: 10 },
+  'dips': { weight: 25, reps: 10 },
+  'pull-up': { weight: 25, reps: 10 },
+  'plank': { weight: 10, reps: 30 }, // Lower weight for core
+};
+
 
 // Stores the completion date as an ISO string
 export type ExerciseLog = Record<string, string>;
@@ -51,12 +64,39 @@ export function useExerciseLog() {
 
   const toggleComplete = useCallback((exerciseId: string) => {
     const newLog = { ...log };
-    if (newLog[exerciseId]) {
+    const isNowCompleted = !newLog[exerciseId];
+
+    if (isNowCompleted) {
+      // Add it with today's date to mark as complete.
+      newLog[exerciseId] = new Date().toISOString();
+      
+      // If it's a designated bodyweight exercise, log a nominal set for graph visibility.
+      if (bodyweightExercisesToLog[exerciseId]) {
+        const exerciseDetails = exercises.find(e => e.id === exerciseId);
+        if (exerciseDetails) {
+            const { weight, reps } = bodyweightExercisesToLog[exerciseId];
+            const set = {
+                exerciseId: exerciseId,
+                reps: reps,
+                weight: weight,
+                id: new Date().toISOString() + Math.random(),
+                date: new Date().toISOString(),
+            };
+            const storageKey = `${SET_HISTORY_STORAGE_KEY_PREFIX}${exerciseId}`;
+            try {
+                const existingSets = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                const updatedSets = [...existingSets, set];
+                localStorage.setItem(storageKey, JSON.stringify(updatedSets));
+                setHistoryEmitter.emit('setLogged');
+            } catch (e) {
+                console.error("Failed to log nominal set for bodyweight exercise", e);
+            }
+        }
+      }
+
+    } else {
       // If it exists (and is from today), remove it to unmark.
       delete newLog[exerciseId];
-    } else {
-      // Otherwise, add it with today's date to mark as complete.
-      newLog[exerciseId] = new Date().toISOString();
     }
     updateLog(newLog);
   }, [log]);

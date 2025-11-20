@@ -65,7 +65,7 @@ export function useSetHistory(exerciseId: string) {
       }
       
       // Update best set if necessary
-      if (!bestSet || workoutSet.weight > bestSet.weight || (workoutSet.weight === bestSet.weight && workoutSet.reps > best.reps)) {
+      if (!bestSet || workoutSet.weight > bestSet.weight || (workoutSet.weight === bestSet.weight && workoutSet.reps > bestSet.reps)) {
           setBestSet(workoutSet);
       }
 
