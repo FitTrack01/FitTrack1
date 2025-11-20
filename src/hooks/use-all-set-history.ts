@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import type { WorkoutSet } from '@/lib/types';
 import { getExercises } from '@/lib/data';
 import { setHistoryEmitter } from '@/lib/events';
+import { isToday, parseISO } from 'date-fns';
 
 export function useAllSetHistory() {
   const [allSets, setAllSets] = useState<WorkoutSet[]>([]);
@@ -19,7 +20,10 @@ export function useAllSetHistory() {
           const storageKey = `fittrack-set-history-${exercise.id}`;
           const storedSets = localStorage.getItem(storageKey);
           if (storedSets) {
-            sets.push(...JSON.parse(storedSets));
+            const parsedSets: WorkoutSet[] = JSON.parse(storedSets);
+            // Filter for sets that were created today
+            const todaySets = parsedSets.filter(set => isToday(parseISO(set.date)));
+            sets.push(...todaySets);
           }
         });
       } catch (error) {
