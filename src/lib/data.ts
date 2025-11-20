@@ -1,3 +1,4 @@
+
 import type { Exercise, BodyPart } from '@/lib/types';
 import { placeholderImages } from '@/lib/placeholder-images';
 
@@ -101,7 +102,7 @@ export const exercises: Exercise[] = [
         'Take a big breath, hold it, and stand up with the weight.',
         'Return the weight to the floor by moving your hips back first, then bending your knees.'
     ],
-    reelUrls: ['https://www.instagram.com/reel/C6a_oX9SeG_/', 'https://www.instagram.com/reel/C5p4f_mSg-d/'],
+    reelUrls: ['https://www.instagram.com/reel/C6a_oX9SgG_/', 'https://www.instagram.com/reel/C5p4f_mSg-d/'],
     image: 'deadlift-image',
     videoUrl: 'https://ik.imagekit.io/x6cjipsih/IS%20YOUR%20BACK%20NOT%20GROWING%20Master%20the%20deadlift%20with%20proper%20form%20to%20build%20strength,%20power,%20and%20musc.mp4?updatedAt=1760788216325',
   },
@@ -136,7 +137,7 @@ export const exercises: Exercise[] = [
     ],
     reelUrls: [],
     image: 'bent-over-row-image',
-    videoUrl: 'https://screenapp.io/app/v/K__lYgat6Y',
+    videoUrl: 'https://www.kapwing.com/videos/691eab56d3ccc206061b0907',
   },
   {
     id: 'squat',
@@ -416,3 +417,5 @@ export const getExercises = () => exercises;
 
 // This function is for generating static params, so it needs to be synchronous.
 export const staticExercises = exercises;
+
+    
