@@ -86,11 +86,16 @@ export function useExerciseLog() {
   
   const updateLog = (newLog: ExerciseLog) => {
      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(newLog));
+        // Read the latest state from storage first to avoid race conditions.
+        const storedLog = localStorage.getItem(STORAGE_KEY) || '{}';
+        const currentLog = JSON.parse(storedLog);
+        const updatedLog = { ...currentLog, ...newLog };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedLog));
+        setLog(updatedLog);
       } catch (error) {
         console.error("Failed to save exercise log to localStorage", error);
+        setLog(newLog); // Fallback to setting state directly
       }
-      setLog(newLog);
   }
 
   const toggleComplete = useCallback((exerciseId: string) => {
