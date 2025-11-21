@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -82,7 +83,7 @@ export default function Home() {
       <header className="p-4 sm:p-6 flex justify-between items-center border-b">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-headline text-primary">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-headline text-foreground">
               FitTrack
             </h1>
           </div>
