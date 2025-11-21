@@ -5,13 +5,13 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%; /* White */
-    --foreground: 224 71% 4%; /* Dark Navy Text */
-    --card: 0 0% 98%; /* Light Gray */
+    --background: 0 0% 100%;
+    --foreground: 224 71% 4%;
+    --card: 0 0% 98%;
     --card-foreground: 224 71% 4%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 71% 4%;
-    --primary: 25 95% 53%; /* Bright Orange */
+    --primary: 25 95% 53%;
     --primary-foreground: 0 0% 98%;
     --secondary: 0 0% 96.1%;
     --secondary-foreground: 224 71% 4%;
@@ -34,31 +34,31 @@
   }
 
   .dark {
-    --background: 224 71% 4%; /* Dark Navy */
-    --foreground: 0 0% 98%;
-    --card: 224 71% 9%; /* Slightly lighter navy */
-    --card-foreground: 0 0% 98%;
-    --popover: 224 71% 4%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 25 95% 53%; /* Bright Orange */
-    --primary-foreground: 0 0% 98%;
-    --secondary: 224 71% 9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 224 71% 9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 217.2 91.2% 59.8%; /* Vibrant Blue */
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 224 71% 15%; /* Lighter border for dark mode */
-    --input: 224 71% 15%;
-    --ring: 25 95% 53%;
-    --chart-1: 220 70% 50%;
+    --background: 220 13% 11%; /* Deep Slate */
+    --foreground: 210 20% 98%; /* Almost White */
+    --card: 220 13% 18%; /* Darker Slate */
+    --card-foreground: 210 20% 98%;
+    --popover: 220 13% 11%;
+    --popover-foreground: 210 20% 98%;
+    --primary: 188 90% 48%; /* Electric Blue */
+    --primary-foreground: 220 13% 11%;
+    --secondary: 215 16% 47%;
+    --secondary-foreground: 210 20% 98%;
+    --muted: 220 13% 25%;
+    --muted-foreground: 210 20% 80%;
+    --accent: 188 90% 48%; /* Electric Blue */
+    --accent-foreground: 220 13% 11%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 220 13% 25%;
+    --input: 220 13% 25%;
+    --ring: 188 90% 48%;
+    --chart-1: 188 90% 48%;
     --chart-2: 25 95% 53%;
     --chart-3: 120 70% 50%;
     --chart-4: 300 70% 50%;
     --chart-5: 60 95% 53%;
-    --chart-6: 0 62.8% 30.6%;
+    --chart-6: 0 72% 51%;
   }
 }
 

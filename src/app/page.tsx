@@ -72,22 +72,28 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
-      <header className="p-6">
+       <header className="p-6">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-4xl font-bold text-foreground">FitTrack</h1>
-            <p className="text-muted-foreground mt-2">Welcome back, {user.displayName || 'User'}!</p>
-          </div>
+            <h1 className="text-2xl font-bold text-foreground">
+                FitTrack
+            </h1>
           <div className="flex items-center gap-2">
-            <Button onClick={handleSignOut} variant="outline" size="icon">
-              <LogOut className="h-4 w-4" />
+            <Button onClick={handleSignOut} variant="ghost" size="icon">
+              <LogOut className="h-5 w-5" />
               <span className="sr-only">Sign Out</span>
             </Button>
           </div>
         </div>
       </header>
-      
-      <main className="flex-1 px-6 py-4">
+
+      <main className="flex-1 px-6 py-4 flex flex-col justify-center">
+        <div className='text-center mb-12'>
+            <h2 className="text-5xl font-extrabold tracking-tight">
+                Welcome, <span className='text-primary'>{user.displayName || 'User'}</span>!
+            </h2>
+            <p className="text-muted-foreground mt-4 text-lg">Ready to crush your goals today?</p>
+        </div>
+
         <div className="space-y-4">
             {features.map((feature) => (
               <Link
@@ -95,16 +101,18 @@ export default function Home() {
                 key={feature.title}
                 className="group block"
               >
-                <Card className="bg-card hover:border-primary/50 transition-all duration-300 ease-in-out hover:shadow-md border-2 border-transparent">
+                <Card className="bg-card hover:border-primary/80 transition-all duration-300 ease-in-out hover:shadow-2xl hover:shadow-primary/10 border-2 border-transparent transform hover:-translate-y-1">
                   <CardContent className="p-4 flex items-center justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="text-lg font-semibold">{feature.title}</CardTitle>
-                      <CardDescription className="text-sm">{feature.description}</CardDescription>
-                    </div>
                     <div className="flex items-center gap-4">
-                      <feature.icon className="h-6 w-6 text-primary" />
-                      <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
+                       <div className='p-3 bg-primary/10 rounded-lg'>
+                         <feature.icon className="h-6 w-6 text-primary" />
+                       </div>
+                       <div>
+                            <CardTitle className="text-lg font-semibold">{feature.title}</CardTitle>
+                            <CardDescription className="text-sm">{feature.description}</CardDescription>
+                       </div>
                     </div>
+                    <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
                   </CardContent>
                 </Card>
               </Link>
