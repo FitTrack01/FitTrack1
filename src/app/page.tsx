@@ -63,6 +63,12 @@ export default function Home() {
       href: '/manual',
       icon: BookOpen,
     },
+    {
+      title: 'Daily Wellness',
+      description: 'Track daily habits like water and mindfulness.',
+      href: '/wellness',
+      icon: HeartPulse,
+    },
   ];
 
   return (
