@@ -115,12 +115,11 @@ export function WorkoutPlanForm() {
 
     const actualDayNumber = currentDayIndex + 1;
     const isWeekCompleted = actualDayNumber > 0 && actualDayNumber % 7 === 0 && allExercisesCompleted;
-    const isMonthCompleted = actualDayNumber > 0 && actualDayNumber % 28 === 0 && allExercisesCompleted;
+    const isMonthCompleted = actualDayNumber > 0 && actualDayNumber % 30 === 0 && allExercisesCompleted;
 
-    const dayTitle = currentDayWorkout.day.includes(`Day ${workoutDayIndex + 1}`) 
-        ? currentDayWorkout.day 
-        : `Day ${actualDayNumber}: ${currentDayWorkout.day}`;
-
+    const dayTitle = currentDayWorkout.day.startsWith('Day ')
+      ? currentDayWorkout.day 
+      : `${currentDayWorkout.day}`;
 
     return (
        <Card className="shadow-lg">
@@ -156,7 +155,7 @@ export function WorkoutPlanForm() {
           )}
           <div>
             <h3 className="font-bold text-xl mb-4">
-              {dayTitle}
+              Day {actualDayNumber}: {dayTitle}
             </h3>
             <ul className="space-y-3">
               {currentDayWorkout.exercises.length > 0 ? (
