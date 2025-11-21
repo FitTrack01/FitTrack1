@@ -17,7 +17,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { signOut } from '@/firebase/auth/auth';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { NotificationButton } from '@/components/NotificationButton';
 import { ThemeToggleButton } from '@/components/ThemeToggleButton';
 
@@ -74,8 +73,20 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
       <header className="p-6">
-        <h1 className="text-4xl font-bold text-foreground">FitTrack</h1>
-        <p className="text-muted-foreground mt-2">Your daily fitness companion.</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl font-bold text-foreground">FitTrack</h1>
+            <p className="text-muted-foreground mt-2">Welcome back, {user.displayName || 'User'}!</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <NotificationButton />
+            <ThemeToggleButton />
+            <Button onClick={handleSignOut} variant="outline" size="icon">
+              <LogOut className="h-4 w-4" />
+              <span className="sr-only">Sign Out</span>
+            </Button>
+          </div>
+        </div>
       </header>
       
       <main className="flex-1 px-6 py-4">
@@ -104,14 +115,6 @@ export default function Home() {
       </main>
 
       <footer className="p-6 space-y-4">
-        <div className="flex items-center gap-4 flex-wrap">
-          <NotificationButton />
-          <ThemeToggleButton />
-          <Button onClick={handleSignOut} variant="outline" size="sm">
-            <LogOut className="mr-2 h-4 w-4" />
-            Sign Out
-          </Button>
-        </div>
         <p className="text-center text-sm text-muted-foreground">Built for your fitness journey.</p>
       </footer>
     </div>
