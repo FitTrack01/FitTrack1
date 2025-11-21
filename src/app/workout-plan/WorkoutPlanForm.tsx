@@ -246,7 +246,7 @@ export function WorkoutPlanForm() {
                     <FormItem>
                       <FormLabel>Height ({unit === 'metric' ? 'cm' : 'in'})</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 180" {...field} value={field.value ?? ''} />
+                        <Input type="number" min="0" placeholder="e.g., 180" {...field} value={field.value ?? ''} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -259,7 +259,7 @@ export function WorkoutPlanForm() {
                     <FormItem>
                       <FormLabel>Weight ({unit === 'metric' ? 'kg' : 'lbs'})</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 75" {...field} value={field.value ?? ''} />
+                        <Input type="number" min="0" placeholder="e.g., 75" {...field} value={field.value ?? ''} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
