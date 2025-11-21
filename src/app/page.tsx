@@ -79,8 +79,6 @@ export default function Home() {
             <p className="text-muted-foreground mt-2">Welcome back, {user.displayName || 'User'}!</p>
           </div>
           <div className="flex items-center gap-2">
-            <NotificationButton />
-            <ThemeToggleButton />
             <Button onClick={handleSignOut} variant="outline" size="icon">
               <LogOut className="h-4 w-4" />
               <span className="sr-only">Sign Out</span>
@@ -115,6 +113,10 @@ export default function Home() {
       </main>
 
       <footer className="p-6 space-y-4">
+        <div className="flex justify-center items-center gap-4">
+            <NotificationButton />
+            <ThemeToggleButton />
+        </div>
         <p className="text-center text-sm text-muted-foreground">Built for your fitness journey.</p>
       </footer>
     </div>
