@@ -98,17 +98,14 @@ export function WorkoutPlanForm() {
   if (!isLoaded || !isLogLoaded) {
     return (
       <Card>
-        <CardContent className="p-6">
-          <div className="flex items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
+        <CardContent className="p-6 h-96 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </CardContent>
       </Card>
     );
   }
 
   if (activePlan && startDate) {
-    // Calculate the specific date for the workout day being viewed
     const planStartDate = parseISO(startDate);
     const viewingDate = addDays(planStartDate, currentDayIndex);
 
@@ -116,17 +113,16 @@ export function WorkoutPlanForm() {
     const currentDayWorkout = activePlan.days[workoutDayIndex];
     const allExercisesCompleted = currentDayWorkout.exercises.every(ex => isCompleted(ex.id, viewingDate));
 
-    // Calculate the actual day number (1-indexed)
     const actualDayNumber = currentDayIndex + 1;
     const isWeekCompleted = actualDayNumber > 0 && actualDayNumber % 7 === 0 && allExercisesCompleted;
     const isMonthCompleted = actualDayNumber > 0 && actualDayNumber % 28 === 0 && allExercisesCompleted;
 
-    const dayTitle = `Day ${actualDayNumber}`;
+    const dayTitle = `Day ${actualDayNumber}: ${currentDayWorkout.day}`;
 
     return (
-       <Card>
+       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle>Your Active Workout Plan</CardTitle>
+          <CardTitle className="text-2xl">Your Active Workout Plan</CardTitle>
           <CardDescription>{activePlan.summary}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -159,41 +155,41 @@ export function WorkoutPlanForm() {
             <h3 className="font-bold text-xl mb-4">
               {dayTitle}
             </h3>
-            <ul className="space-y-2">
+            <ul className="space-y-3">
               {currentDayWorkout.exercises.length > 0 ? (
                 currentDayWorkout.exercises.map((ex) => (
-                  <li key={ex.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                    <div className="flex-1 flex items-center gap-3">
-                        {isCompleted(ex.id, viewingDate) && <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />}
-                        <div>
-                          <p className="font-semibold text-lg">{ex.name}</p>
-                          <p className="text-sm text-muted-foreground">{ex.sets} sets of {ex.reps} reps</p>
-                        </div>
-                    </div>
-                    <Button asChild variant="ghost" size="icon">
-                        <Link href={`/exercises/${ex.bodyPart.toLowerCase()}/${ex.id}`}>
-                          <ArrowRight className="h-5 w-5" />
-                          <span className="sr-only">Start Workout</span>
-                        </Link>
-                    </Button>
+                  <li key={ex.id}>
+                    <Link href={`/exercises/${ex.bodyPart.toLowerCase()}/${ex.id}`} className="group flex items-center justify-between p-4 bg-muted/50 rounded-lg hover:bg-muted transition-colors">
+                      <div className="flex-1 flex items-center gap-4">
+                          {isCompleted(ex.id, viewingDate) ? 
+                            <CheckCircle2 className="h-6 w-6 text-green-500 shrink-0" /> :
+                            <div className="h-6 w-6 border-2 border-muted-foreground rounded-full shrink-0 group-hover:border-primary" />
+                          }
+                          <div>
+                            <p className="font-semibold text-lg">{ex.name}</p>
+                            <p className="text-sm text-muted-foreground">{ex.sets} sets of {ex.reps} reps</p>
+                          </div>
+                      </div>
+                      <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-transform group-hover:translate-x-1" />
+                    </Link>
                   </li>
                 ))
               ) : (
-                <li className="text-center text-muted-foreground p-4">Today is a rest day. Enjoy!</li>
+                <li className="text-center text-muted-foreground p-8 border-2 border-dashed rounded-lg">Today is a rest day. Enjoy!</li>
               )}
             </ul>
           </div>
-          <div className="border-t pt-6 grid grid-cols-1 sm:grid-cols-3 gap-2">
-             <Button onClick={handleStopPlan} variant="destructive" className="w-full">
+          <div className="border-t pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Button onClick={handleStopPlan} variant="destructive" className="w-full sm:col-span-3">
                Stop Workout Plan
              </Button>
             <Button onClick={regressDay} variant="outline" className="w-full" disabled={currentDayIndex <= 0}>
                 <SkipBack className="mr-2 h-4 w-4" />
                 Previous Day
             </Button>
-            <Button onClick={advanceDay} variant="outline" className="w-full">
-                <SkipForward className="mr-2 h-4 w-4" />
+            <Button onClick={advanceDay} variant="secondary" className="w-full col-span-2">
                 Next Day
+                <SkipForward className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </CardContent>
@@ -308,7 +304,7 @@ export function WorkoutPlanForm() {
                 )}
               />
               
-              <Button type="submit" disabled={isLoading} className="w-full">
+              <Button type="submit" disabled={isLoading} className="w-full text-lg py-6">
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

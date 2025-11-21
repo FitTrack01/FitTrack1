@@ -11,25 +11,25 @@
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 25 95% 53%; /* Orange */
+    --primary: 217.2 91.2% 59.8%; /* Vibrant Blue */
     --primary-foreground: 0 0% 100%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
     --muted: 240 4.8% 95.9%;
     --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 10% 3.9%; /* Black */
+    --accent: 25 95% 53%; /* Bright Orange for accents */
     --accent-foreground: 0 0% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
-    --chart-1: 220 70% 50%; /* Electric Blue */
-    --chart-2: 180 100% 50%; /* Cyan */
-    --chart-3: 120 100% 50%; /* Lime Green */
-    --chart-4: 300 100% 50%; /* Magenta */
-    --chart-5: 60 100% 50%; /* Yellow */
-    --chart-6: 0 100% 50%; /* Red */
+    --ring: 217.2 91.2% 59.8%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 25 95% 53%;
+    --chart-3: 120 70% 50%;
+    --chart-4: 300 70% 50%;
+    --chart-5: 60 95% 53%;
+    --chart-6: 0 84.2% 60.2%;
     --radius: 0.8rem;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -47,25 +47,25 @@
     --card-foreground: 0 0% 98%;
     --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 25 95% 53%;
+    --primary: 217.2 91.2% 59.8%;
     --primary-foreground: 0 0% 100%;
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
     --muted: 240 3.7% 15.9%;
     --muted-foreground: 240 5% 64.9%;
-    --accent: 0 0% 98%; /* White */
+    --accent: 25 95% 53%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 3.7% 25.9%;
     --input: 240 3.7% 25.9%;
-    --ring: 25 95% 53%;
-    --chart-1: 220 70% 50%; /* Electric Blue */
-    --chart-2: 180 100% 50%; /* Cyan */
-    --chart-3: 120 100% 50%; /* Lime Green */
-    --chart-4: 300 100% 50%; /* Magenta */
-    --chart-5: 60 100% 50%; /* Yellow */
-    --chart-6: 0 100% 50%; /* Red */
+    --ring: 217.2 91.2% 59.8%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 25 95% 53%;
+    --chart-3: 120 70% 50%;
+    --chart-4: 300 70% 50%;
+    --chart-5: 60 95% 53%;
+    --chart-6: 0 62.8% 30.6%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
