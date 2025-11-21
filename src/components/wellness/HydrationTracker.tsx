@@ -6,10 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { WellnessIcons } from "@/components/icons";
-import { Droplets, GlassWater, Plus, Check } from "lucide-react";
+import { Droplets, GlassWater, Plus, Check, RefreshCw } from "lucide-react";
 
 export function HydrationTracker() {
-  const { intake, addIntake, goal, percentage, isLoaded } = useHydration();
+  const { intake, addIntake, resetIntake, goal, percentage, isLoaded } = useHydration();
   const isGoalReached = intake >= goal;
   const displayIntake = Math.min(intake, goal);
 
@@ -60,6 +60,13 @@ export function HydrationTracker() {
           <Button variant="outline" onClick={() => addIntake(500)} disabled={isGoalReached} className="py-6 text-lg">
             <Plus className="mr-2 h-5 w-5" /> 500 ml
           </Button>
+        </div>
+        
+        <div className="flex justify-center">
+            <Button variant="ghost" onClick={resetIntake} className="text-muted-foreground">
+                <RefreshCw className="mr-2 h-4 w-4" />
+                Reset
+            </Button>
         </div>
 
         {isGoalReached && (
