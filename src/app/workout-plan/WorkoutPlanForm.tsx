@@ -121,7 +121,7 @@ export function WorkoutPlanForm() {
     const isWeekCompleted = actualDayNumber > 0 && actualDayNumber % 7 === 0 && allExercisesCompleted;
     const isMonthCompleted = actualDayNumber > 0 && actualDayNumber % 28 === 0 && allExercisesCompleted;
 
-    const dayTitle = currentDayWorkout.day;
+    const dayTitle = `Day ${actualDayNumber}`;
 
     return (
        <Card>
