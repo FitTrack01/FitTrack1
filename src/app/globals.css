@@ -5,24 +5,24 @@
 
 @layer base {
   :root {
-    --background: 224 71% 4%; /* Dark Navy */
-    --foreground: 0 0% 98%;
-    --card: 224 71% 9%; /* Slightly lighter navy */
-    --card-foreground: 0 0% 98%;
-    --popover: 224 71% 4%;
-    --popover-foreground: 0 0% 98%;
+    --background: 0 0% 100%; /* White */
+    --foreground: 224 71% 4%; /* Dark Navy Text */
+    --card: 0 0% 98%; /* Light Gray */
+    --card-foreground: 224 71% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71% 4%;
     --primary: 25 95% 53%; /* Bright Orange */
     --primary-foreground: 0 0% 98%;
-    --secondary: 224 71% 9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 224 71% 9%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 224 71% 4%;
+    --muted: 0 0% 96.1%;
     --muted-foreground: 240 5% 64.9%;
-    --accent: 217.2 91.2% 59.8%; /* Vibrant Blue */
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 224 71% 4%;
+    --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 224 71% 15%; /* Lighter border for dark mode */
-    --input: 224 71% 15%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
     --ring: 25 95% 53%;
     --chart-1: 220 70% 50%;
     --chart-2: 25 95% 53%;

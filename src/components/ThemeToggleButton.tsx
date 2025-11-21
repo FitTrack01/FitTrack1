@@ -11,8 +11,8 @@ type Theme = "dark" | "light" | "system";
 
 export function ThemeToggleButton() {
   const { toast } = useToast();
-  const [theme, setThemeState] = React.useState<Theme>("system");
-   const [isClient, setIsClient] = React.useState(false);
+  const [theme, setThemeState] = React.useState<Theme>("light");
+  const [isClient, setIsClient] = React.useState(false);
 
   React.useEffect(() => {
     setIsClient(true);
@@ -39,7 +39,14 @@ export function ThemeToggleButton() {
   }
 
   if (!isClient) {
-      return null;
+      return (
+        <Button variant="outline" size="sm" className="gap-2">
+            <div className="relative h-[1.2rem] w-[1.2rem]">
+                <Sun className="h-[1.2rem] w-[1.2rem]" />
+            </div>
+            <span>Toggle Theme</span>
+        </Button>
+      );
   }
 
   return (
