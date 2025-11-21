@@ -163,7 +163,7 @@ function AuthPageContent() {
     };
 
     return (
-        <Card className="w-full max-w-md">
+        <Card className="w-full max-w-md bg-card border-border shadow-2xl">
             <CardHeader className="text-center">
                 <CardTitle className="text-3xl font-bold">{isLoginView ? 'Welcome Back!' : 'Create an Account'}</CardTitle>
                 <CardDescription>{isLoginView ? 'Sign in to continue your fitness journey.' : 'Fill in the details to get started.'}</CardDescription>
