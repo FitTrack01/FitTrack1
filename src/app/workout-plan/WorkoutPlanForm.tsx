@@ -27,8 +27,8 @@ import Link from 'next/link';
 import { addDays, parseISO } from 'date-fns';
 
 const formSchema = z.object({
-  height: z.coerce.number().positive('Height must be a positive number.'),
-  weight: z.coerce.number().positive('Weight must be a positive number.'),
+  height: z.coerce.number().min(0, 'Height cannot be negative.'),
+  weight: z.coerce.number().min(0, 'Weight cannot be negative.'),
   unit: z.enum(['metric', 'imperial']),
   goal: z.enum(['lose_weight', 'build_muscle', 'improve_fitness']),
 });
