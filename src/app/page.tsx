@@ -18,6 +18,7 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { signOut } from '@/firebase/auth/auth';
 import { NotificationButton } from '@/components/NotificationButton';
+import { FitTrackLogo } from '@/components/Logo';
 
 export default function Home() {
   const { user, isLoading } = useUser();
@@ -81,9 +82,12 @@ export default function Home() {
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
       <header className="p-4 sm:p-6 flex justify-between items-center border-b">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-headline text-primary">
-            FitTrack
-          </h1>
+          <div className="flex items-center gap-2">
+            <FitTrackLogo className="h-9 w-9" />
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-headline text-primary">
+              FitTrack
+            </h1>
+          </div>
           <p className="text-muted-foreground mt-1 text-lg">
             Welcome back, {user.displayName?.split(' ')[0] || 'User'}!
           </p>
