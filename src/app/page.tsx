@@ -104,9 +104,13 @@ export default function Home() {
       </main>
 
       <footer className="p-6 space-y-4">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 flex-wrap">
           <NotificationButton />
           <ThemeToggleButton />
+          <Button onClick={handleSignOut} variant="outline" size="sm">
+            <LogOut className="mr-2 h-4 w-4" />
+            Sign Out
+          </Button>
         </div>
         <p className="text-center text-sm text-muted-foreground">Built for your fitness journey.</p>
       </footer>
