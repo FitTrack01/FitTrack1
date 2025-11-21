@@ -26,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full dark">
-      <body className={cn(poppins.variable, 'font-body antialiased h-full')}>
+      <body className={cn(poppins.variable, 'font-body antialiased h-full bg-background')}>
         <FirebaseClientProvider>
           {children}
           <Chatbot />
