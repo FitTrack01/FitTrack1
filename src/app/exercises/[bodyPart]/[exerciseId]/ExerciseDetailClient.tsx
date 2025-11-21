@@ -49,7 +49,7 @@ export function ExerciseDetailClient({ exercise }: { exercise: Exercise }) {
                     autoPlay
                     loop
                     playsInline
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                     title="Exercise Video"
                   />
                 ) : embedUrl ? (
