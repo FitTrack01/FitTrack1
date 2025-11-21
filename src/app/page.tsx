@@ -9,10 +9,8 @@ import {
   HeartPulse,
   Loader2,
   LogOut,
-  ChevronRight,
-  Settings,
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -74,14 +72,19 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
       <header className="p-4 sm:p-6 flex justify-between items-center">
-        <div>
-            <p className="text-sm text-muted-foreground">June 25, 2025</p>
+        <div className="flex items-center gap-4">
+          <div className='p-2 bg-primary rounded-lg flex items-center justify-center'>
+            <Dumbbell className='h-6 w-6 text-primary-foreground' />
+          </div>
+          <div>
             <h1 className="text-2xl font-bold">
               Hello, {user.displayName || 'User'}!
             </h1>
+            <p className="text-sm text-muted-foreground">Let's get moving.</p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={handleSignOut} variant="ghost" size="icon">
+          <Button onClick={handleSignOut} variant="outline" size="icon">
               <LogOut className="h-5 w-5" />
               <span className="sr-only">Sign Out</span>
           </Button>
@@ -92,48 +95,18 @@ export default function Home() {
         </div>
       </header>
       
-      <main className="flex-1 px-4 sm:px-6 py-4 space-y-6">
-        <Card className="bg-gradient-to-br from-card to-card/60">
-            <CardContent className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <div className="p-2 bg-green-500/20 rounded-full">
-                        <div className="p-1.5 bg-green-500 rounded-full" />
-                    </div>
-                    <div>
-                        <p className="font-bold text-lg">88% Healthy</p>
-                        <p className="text-sm text-muted-foreground">Pro</p>
-                    </div>
-                </div>
-                <ChevronRight className="h-6 w-6 text-muted-foreground" />
-            </CardContent>
-        </Card>
-
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Card>
+      <main className="flex-1 px-4 sm:px-6 py-4">
+        <div className="space-y-8">
+            <Card className="bg-gradient-to-tr from-primary/10 to-background">
                 <CardHeader>
-                    <CardTitle className="text-base font-medium text-muted-foreground">Score</CardTitle>
+                    <CardTitle>Today's Focus</CardTitle>
+                    <div className="text-muted-foreground pt-2">
+                        <NotificationButton />
+                    </div>
                 </CardHeader>
-                <CardContent>
-                    <p className="text-3xl font-bold">88%</p>
-                </CardContent>
             </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle className="text-base font-medium text-muted-foreground">Hydration</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-3xl font-bold">781ml</p>
-                </CardContent>
-            </Card>
-        </div>
 
-        <div>
-            <div className="flex justify-between items-center mb-2">
-                <h2 className="text-xl font-semibold">Workouts</h2>
-                <Link href="/manual" className="text-sm font-medium text-primary">See All</Link>
-            </div>
-             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {features.map((feature) => (
                 <Link
                   href={feature.href}
@@ -141,13 +114,15 @@ export default function Home() {
                   className="group"
                   prefetch={true}
                 >
-                  <Card className="h-full bg-card hover:bg-card-foreground/5 transition-colors duration-300 ease-in-out">
+                  <Card className="h-full bg-card hover:border-primary transition-all duration-300 ease-in-out transform hover:-translate-y-1 hover:shadow-lg">
                     <CardHeader>
                       <div className="flex items-center gap-4">
                         <div className="p-3 rounded-full bg-primary/10 text-primary">
                           <feature.icon className="h-6 w-6" />
                         </div>
-                         <CardTitle className="text-lg">{feature.title}</CardTitle>
+                        <div className='flex flex-col'>
+                            <CardTitle className="text-lg">{feature.title}</CardTitle>                            <p className="text-sm text-muted-foreground">{feature.description}</p>
+                        </div>
                       </div>
                     </CardHeader>
                   </Card>
@@ -158,7 +133,7 @@ export default function Home() {
       </main>
 
       <footer className="py-6 px-4 text-center text-sm text-muted-foreground border-t">
-        <p>Your daily fitness companion.</p>
+        <p>FitTrack - Your daily fitness companion.</p>
       </footer>
     </div>
   );

@@ -6,10 +6,21 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { WellnessIcons } from "@/components/icons";
-import { Droplets, GlassWater, Plus, Check } from "lucide-react";
+import { Droplets, GlassWater, Plus, Check, RefreshCw } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 export function HydrationTracker() {
-  const { intake, addIntake, goal, percentage, isLoaded } = useHydration();
+  const { intake, addIntake, goal, percentage, isLoaded, resetIntake } = useHydration();
   const isGoalReached = intake >= goal;
 
   if (!isLoaded) {
@@ -45,9 +56,28 @@ export function HydrationTracker() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="text-center">
+        <div className="text-center relative">
           <p className="text-4xl font-bold text-blue-500">{intake}<span className="text-lg font-medium text-muted-foreground">ml</span></p>
           <p className="text-sm text-muted-foreground">Goal: {goal}ml</p>
+           <AlertDialog>
+            <AlertDialogTrigger asChild>
+                <Button variant="ghost" size="icon" className="absolute top-0 right-0 text-muted-foreground hover:text-destructive">
+                    <RefreshCw className="h-4 w-4" />
+                </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <AlertDialogTitle>Reset Hydration?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This will reset your daily water intake to 0 ml. Are you sure?
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={resetIntake}>Reset</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+            </AlertDialog>
         </div>
         
         <Progress value={percentage} className="h-3 [&>div]:bg-blue-500" />

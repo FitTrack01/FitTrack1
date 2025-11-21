@@ -57,7 +57,12 @@ export function useHydration() {
     });
   }, []);
   
+  const resetIntake = useCallback(() => {
+    setIntake(0);
+    saveState(0);
+  }, []);
+
   const percentage = (intake / goal) * 100;
 
-  return { intake, addIntake, goal, percentage, isLoaded };
+  return { intake, addIntake, resetIntake, goal, percentage, isLoaded };
 }
