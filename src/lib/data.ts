@@ -360,7 +360,7 @@ export const exercises: Exercise[] = [
       'Lower the weights back down slowly.',
     ],
     image: 'lateral-raises-image',
-    videoUrl: 'https://ik.imagekit.io/x6cjipsih/lateral-raises.mp4',
+    videoUrl: 'https://ik.imagekit.io/yes2juqgff/AQMFkdFWgbuh4xos_X4EoVLwTaqFOA-M2VLGcCFX4dQSoS8235IH8O7CWbCnZwd2pZWKI4AM3dBfFEx-1o0vGjV1aMq8VzVj3cKRyco.mp4',
   },
   {
     id: 'front-raises',
@@ -398,6 +398,7 @@ export const staticExercises = exercises;
     
 
     
+
 
 
 
