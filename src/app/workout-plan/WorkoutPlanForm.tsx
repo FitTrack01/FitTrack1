@@ -117,9 +117,7 @@ export function WorkoutPlanForm() {
     const isWeekCompleted = actualDayNumber > 0 && actualDayNumber % 7 === 0 && allExercisesCompleted;
     const isMonthCompleted = actualDayNumber > 0 && actualDayNumber % 30 === 0 && allExercisesCompleted;
 
-    const dayTitle = currentDayWorkout.day.startsWith('Day ')
-      ? currentDayWorkout.day 
-      : `${currentDayWorkout.day}`;
+    const dayTitle = currentDayWorkout.day.replace(/Day\s\d+\s*-\s*/, '');
 
     return (
        <Card className="shadow-lg">
