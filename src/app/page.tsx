@@ -46,31 +46,27 @@ export default function Home() {
   const features = [
     {
       title: 'Workout Plan',
-      description: 'Personalized workout plan.',
+      description: 'Get a personalized plan.',
       href: '/workout-plan',
       icon: Dumbbell,
-      color: 'text-orange-400',
     },
     {
       title: 'Progress',
       description: 'Track your history.',
       href: '/progress',
       icon: LineChart,
-      color: 'text-green-400',
     },
     {
-      title: 'Exercises',
+      title: 'Manual Workout',
       description: 'Browse all exercises.',
       href: '/manual',
       icon: BookOpen,
-      color: 'text-blue-400',
     },
     {
-      title: 'Wellness',
+      title: 'Daily Wellness',
       description: 'Track daily habits.',
       href: '/wellness',
       icon: HeartPulse,
-      color: 'text-purple-400',
     },
   ];
 
@@ -78,13 +74,13 @@ export default function Home() {
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
       <header className="p-4 sm:p-6 flex justify-between items-center">
         <div className="flex items-center gap-3">
-          <Avatar className="h-12 w-12 border-2 border-primary">
+          <Avatar className="h-10 w-10 border-2 border-primary">
             <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
             <AvatarFallback>{user.displayName?.charAt(0) || 'U'}</AvatarFallback>
           </Avatar>
           <div>
-            <p className="text-muted-foreground text-sm">Welcome back,</p>
-            <h1 className="text-xl font-bold text-foreground">
+            <p className="text-muted-foreground">Welcome back,</p>
+            <h1 className="text-xl font-bold text-primary">
               {user.displayName || 'User'}!
             </h1>
           </div>
@@ -97,52 +93,30 @@ export default function Home() {
         </div>
       </header>
       
-      <main className="flex-1 px-4 sm:px-6 py-4">
-        <div className="max-w-4xl mx-auto space-y-6">
-
-          <section>
-             <h2 className="text-lg font-semibold mb-4">Fitness Metrics</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {features.map((feature) => (
-                <Link
-                  href={feature.href}
-                  key={feature.title}
-                  className="group"
-                  prefetch={true}
-                >
-                  <Card className="h-full bg-card hover:bg-border/60 transition-colors duration-300 ease-in-out transform hover:-translate-y-1">
-                    <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-2">
-                      <div className={`p-3 rounded-full bg-border`}>
-                        <feature.icon className={`h-6 w-6 ${feature.color}`} />
-                      </div>
-                      <p className="text-sm font-semibold">{feature.title}</p>
-                      <p className="text-xs text-muted-foreground">{feature.description}</p>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          <section>
-            <div className="grid grid-cols-1 gap-4">
-                <Link href="/progress">
-                    <Card className="bg-card hover:bg-border/60">
-                        <CardHeader>
-                            <CardTitle className="text-lg">Your Progress</CardTitle>
-                            <CardDescription>View your workout history and performance.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            {/* Placeholder for a mini-chart */}
-                            <div className="h-24 w-full bg-border rounded-md flex items-center justify-center">
-                                <p className="text-muted-foreground text-sm">Chart coming soon</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </Link>
-            </div>
-          </section>
-
+      <main className="flex-1 px-4 sm:px-6 py-8">
+        <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {features.map((feature) => (
+            <Link
+              href={feature.href}
+              key={feature.title}
+              className="group"
+              prefetch={true}
+            >
+              <Card className="h-full bg-card hover:bg-card-foreground/5 transition-colors duration-300 ease-in-out transform hover:-translate-y-1">
+                <CardHeader>
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-full bg-primary/10 text-primary">
+                      <feature.icon className="h-6 w-6" />
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <CardTitle className="mb-1 text-lg">{feature.title}</CardTitle>
+                  <CardDescription>{feature.description}</CardDescription>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
         </div>
       </main>
 
