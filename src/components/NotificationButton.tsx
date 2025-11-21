@@ -1,19 +1,31 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useWorkoutPlan } from "@/hooks/use-workout-plan";
 import { BellRing } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 const NOTIFICATION_TIME = 9; // 9 AM
-const REMINDER_STORAGE_KEY = 'fittrack-reminder-scheduled';
+
+// Helper to check if a reminder has been scheduled for today
+const hasScheduledReminderToday = () => {
+    const lastScheduled = localStorage.getItem('fittrack-reminder-scheduled-date');
+    if (!lastScheduled) return false;
+    return lastScheduled === new Date().toISOString().split('T')[0];
+};
+
+// Helper to mark that a reminder has been scheduled for today
+const markReminderScheduledForToday = () => {
+    localStorage.setItem('fittrack-reminder-scheduled-date', new Date().toISOString().split('T')[0]);
+};
 
 export function NotificationButton() {
     const { toast } = useToast();
     const [permission, setPermission] = useState<"default" | "denied" | "granted">("default");
     const [isClient, setIsClient] = useState(false);
-    const { activePlan } = useWorkoutPlan();
+    const { activePlan, isLoaded: isPlanLoaded } = useWorkoutPlan();
 
     useEffect(() => {
         setIsClient(true);
@@ -22,19 +34,9 @@ export function NotificationButton() {
         }
     }, []);
 
-    useEffect(() => {
-        if (isClient && permission === "granted" && activePlan) {
-            scheduleDailyReminder();
-        }
-    }, [isClient, permission, activePlan]);
-
-
-    const scheduleDailyReminder = () => {
-        const lastScheduled = localStorage.getItem(REMINDER_STORAGE_KEY);
-        const today = new Date().toISOString().split('T')[0];
-
-        if (lastScheduled === today) {
-            // Already scheduled for today
+    const scheduleDailyReminder = useCallback(() => {
+        if (hasScheduledReminderToday()) {
+            console.log("Reminder already scheduled for today.");
             return;
         }
 
@@ -44,38 +46,41 @@ export function NotificationButton() {
 
         let timeoutMs;
         if (now > notificationDate) {
-            // If it's past 9 AM, schedule for tomorrow
-            notificationDate.setDate(notificationDate.getDate() + 1);
+            // It's past 9 AM, schedule for tomorrow
+            notificationDate.setDate(now.getDate() + 1);
             timeoutMs = notificationDate.getTime() - now.getTime();
         } else {
-            // Schedule for today
+            // It's before 9 AM, schedule for today
             timeoutMs = notificationDate.getTime() - now.getTime();
         }
         
+        console.log(`Scheduling reminder in ${timeoutMs / 1000 / 60} minutes.`);
+
         setTimeout(() => {
             new Notification("FitTrack Workout Reminder", {
                 body: "Time for your daily workout! Let's get moving.",
-                icon: "/favicon.ico",
+                icon: "/favicon.ico", // Ensure you have a favicon
             });
-            localStorage.setItem(REMINDER_STORAGE_KEY, new Date().toISOString().split('T')[0]);
-            // Re-schedule for the next day
-            setInterval(() => {
-                 new Notification("FitTrack Workout Reminder", {
-                    body: "Time for your daily workout! Let's get moving.",
-                    icon: "/favicon.ico",
-                });
-                localStorage.setItem(REMINDER_STORAGE_KEY, new Date().toISOString().split('T')[0]);
-            }, 24 * 60 * 60 * 1000);
+            // After showing today's notification, this will run again tomorrow when the component mounts.
         }, timeoutMs);
+
+        markReminderScheduledForToday();
         
         toast({
             title: "Daily Reminders Set",
-            description: `You'll be reminded at ${NOTIFICATION_TIME}:00 AM for your workout.`,
+            description: `You'll be reminded for your workout at ${NOTIFICATION_TIME}:00 AM.`,
         });
-    };
+
+    }, []);
+
+    useEffect(() => {
+        if (isClient && permission === "granted" && activePlan && isPlanLoaded) {
+            scheduleDailyReminder();
+        }
+    }, [isClient, permission, activePlan, isPlanLoaded, scheduleDailyReminder]);
 
     const handleRequestPermission = async () => {
-        if (!("Notification" in window)) {
+        if (!isClient || !("Notification" in window)) {
             toast({
                 title: "Unsupported Browser",
                 description: "This browser does not support desktop notifications.",
@@ -85,9 +90,9 @@ export function NotificationButton() {
         }
 
         if (Notification.permission === "granted") {
-             toast({
+            toast({
                 title: "Notifications Already Enabled",
-                description: "You will be reminded to complete your exercises.",
+                description: "You're all set for workout reminders!",
             });
             if (activePlan) {
                 scheduleDailyReminder();
@@ -98,7 +103,7 @@ export function NotificationButton() {
         if (Notification.permission === "denied") {
             toast({
                 title: "Permission Denied",
-                description: "Please enable notifications in your browser settings.",
+                description: "Please enable notifications in your browser settings to receive reminders.",
                 variant: "destructive",
             });
             return;
@@ -111,16 +116,16 @@ export function NotificationButton() {
                 title: "Notifications Enabled!",
                 description: "You'll receive reminders for your workouts. Great job!",
             });
-             new Notification("FitTrack Reminders", {
+            new Notification("Welcome to FitTrack Reminders!", {
                 body: "Thanks for enabling notifications! We'll help you stay on track.",
             });
             if (activePlan) {
                 scheduleDailyReminder();
             }
         } else {
-             toast({
+            toast({
                 title: "Notifications Not Enabled",
-                description: "You can enable them anytime later.",
+                description: "You can enable them anytime from this button.",
             });
         }
     }
